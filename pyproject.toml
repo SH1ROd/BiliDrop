@@ -1,0 +1,39 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "bili-drop"
+version = "0.1.0"
+description = "BiliDrop (哔哩投递箱) — 开源 B 站视频五维深度研报与邮件投递服务"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "fastapi>=0.115.0",
+    "uvicorn[standard]>=0.32.0",
+    "httpx[socks]>=0.28.0",
+    "pydantic>=2.10.0",
+    "pydantic-settings>=2.7.0",
+    "cryptography>=44.0.0",
+    "pillow>=11.0.0",
+    "yt-dlp>=2025.1.15",
+    "markdown-it-py>=3.0.0",
+    "qrcode>=8.0",
+    "resvg-py>=0.1.5",
+    "weasyprint>=63.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3.0",
+]
+
+[project.scripts]
+bili-drop = "bili_drop.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/bili_drop"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

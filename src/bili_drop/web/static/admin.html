@@ -1,0 +1,2031 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BiliDrop 管理后台 · 知识研报控制台</title>
+  <link rel="icon" href="/static/icon-192.png" type="image/png" />
+  <style>
+    /* =====================================================================
+       BiliDrop Admin Console v2 — Archival Cotton Paper & Warm Studio Charcoal
+       Zero Red/Green Clash · Single Hero Accent (Sakura Wax Seal)
+       Zero External CDN Dependencies (100% Reliable on Home LAN & Public HTTPS)
+    ===================================================================== */
+    :root {
+      --bg: #F4EFE6;
+      --bg-dot: rgba(31, 28, 24, 0.036);
+      --sidebar: #ECE6DA;
+      --surface: #FCFBF8;
+      --surface-2: #F2ECE2;
+      --surface-3: #E6DECF;
+      --border: #E5DDD0;
+      --border-strong: #D5CABA;
+      --ink: #1F1C18;
+      --ink-2: #4A443D;
+      --muted: #82796E;
+
+      --accent: #CE566C;
+      --accent-deep: #AD4155;
+      --accent-soft: rgba(206, 86, 108, 0.09);
+      --accent-bd: rgba(206, 86, 108, 0.28);
+
+      --done-ink: #4A443D;
+      --done-soft: #EFEAE1;
+      --done-bd: #D9D0C2;
+
+      --gold: #9A6C30;
+      --gold-soft: rgba(154, 108, 48, 0.10);
+      --gold-bd: rgba(154, 108, 48, 0.28);
+
+      --warn: #B5542E;
+      --warn-bg: #FBF1EA;
+      --warn-bd: #E5B7A1;
+
+      --err: #A63446;
+      --err-soft: rgba(166, 52, 70, 0.09);
+      --err-bd: rgba(166, 52, 70, 0.28);
+
+      --c1: #CE566C;
+      --c2: #626C7D;
+      --c3: #C2915A;
+      --c4: #8A6B78;
+
+      --shadow: 0 1px 2px rgba(31, 28, 24, 0.04), 0 10px 26px -14px rgba(31, 28, 24, 0.10);
+      --shadow-sm: 0 1px 2px rgba(31, 28, 24, 0.05);
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141210;
+      --bg-dot: rgba(242, 237, 228, 0.03);
+      --sidebar: #1A1714;
+      --surface: #1F1C18;
+      --surface-2: #27231E;
+      --surface-3: #332D27;
+      --border: #2E2924;
+      --border-strong: #413A32;
+      --ink: #F2EDE4;
+      --ink-2: #CFC7BC;
+      --muted: #93897D;
+
+      --accent: #E87A8F;
+      --accent-deep: #C95B70;
+      --accent-soft: rgba(232, 122, 143, 0.13);
+      --accent-bd: rgba(232, 122, 143, 0.34);
+
+      --done-ink: #CBC3B8;
+      --done-soft: #2A2520;
+      --done-bd: #3E3730;
+
+      --gold: #D5A86C;
+      --gold-soft: rgba(213, 168, 108, 0.13);
+      --gold-bd: rgba(213, 168, 108, 0.32);
+
+      --warn: #E2895E;
+      --warn-bg: rgba(226, 137, 94, 0.11);
+      --warn-bd: rgba(226, 137, 94, 0.42);
+
+      --err: #E06C7D;
+      --err-soft: rgba(224, 108, 125, 0.13);
+      --err-bd: rgba(224, 108, 125, 0.32);
+
+      --c1: #E87A8F;
+      --c2: #8A95A8;
+      --c3: #D5A86C;
+      --c4: #B893A2;
+
+      --shadow: inset 0 1px 0 rgba(255, 248, 240, 0.045), 0 14px 36px rgba(0, 0, 0, 0.46);
+      --shadow-sm: inset 0 1px 0 rgba(255, 248, 240, 0.04), 0 2px 6px rgba(0, 0, 0, 0.28);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100dvh;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1px, transparent 0);
+      background-size: 20px 20px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 240ms ease, color 240ms ease;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+    .ic { display: inline-block; vertical-align: middle; flex-shrink: 0; }
+    .hidden { display: none !important; }
+
+    /* Tactile Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      border-radius: 10px; border: 1px solid var(--border-strong);
+      background: var(--surface-2); color: var(--ink);
+      padding: 7px 12px; font-size: 12.5px; font-weight: 600;
+      cursor: pointer; text-decoration: none; white-space: nowrap; font-family: inherit;
+      transition: transform 180ms var(--ease-spring), background-color 180ms ease, border-color 180ms ease, color 180ms ease;
+    }
+    .btn:hover:not(:disabled) { transform: translateY(-1px); border-color: var(--accent-bd); }
+    .btn:active:not(:disabled) { transform: translateY(0.5px) scale(0.97); }
+    .btn:disabled { opacity: 0.52; cursor: not-allowed; }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; box-shadow: 0 2px 0 var(--accent-deep); }
+    .btn.soft { background: var(--accent-soft); border-color: var(--accent-bd); color: var(--accent); }
+    .btn.ink { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+    .btn.danger { background: var(--err-soft); border-color: var(--err-bd); color: var(--err); }
+    .btn.muted { color: var(--muted); }
+    .btn.sm { padding: 5px 10px; font-size: 12px; border-radius: 8px; }
+
+    /* Vault Login View */
+    .login-shell {
+      min-height: 100dvh; display: flex; align-items: center; justify-content: center; padding: 20px;
+    }
+    .login-card {
+      width: 100%; max-width: 390px; background: var(--surface);
+      border: 1px solid var(--border-strong); border-radius: 22px; padding: 28px 24px;
+      box-shadow: var(--shadow);
+    }
+    .brand-mark {
+      width: 34px; height: 34px; border-radius: 11px; background: var(--accent); color: #fff;
+      display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0;
+      box-shadow: 0 4px 12px -4px rgba(206, 86, 108, 0.55);
+    }
+
+    /* Form Controls */
+    .field {
+      width: 100%; border: 1px solid var(--border-strong); background: var(--surface-2);
+      color: var(--ink); border-radius: 10px; padding: 9px 12px; font-size: 14px;
+      font-family: inherit; outline: none; transition: border-color 180ms ease, background-color 180ms ease;
+    }
+    .field:focus { background: var(--surface); border-color: var(--accent); }
+    .select-wrap { position: relative; display: inline-flex; align-items: center; }
+    .select-el {
+      appearance: none; -webkit-appearance: none;
+      border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--ink);
+      border-radius: 9px; padding: 6px 28px 6px 10px; font-size: 12px; font-weight: 600;
+      font-family: inherit; outline: none; cursor: pointer;
+    }
+    .select-el:focus { border-color: var(--accent); }
+    .select-chev { position: absolute; right: 8px; pointer-events: none; color: var(--muted); }
+
+    /* Console App Shell */
+    .shell { display: flex; min-height: 100dvh; }
+    .sidebar {
+      width: 228px; flex-shrink: 0; background: var(--sidebar);
+      border-right: 1px solid var(--border-strong);
+      padding: 18px 14px; display: flex; flex-direction: column; justify-content: space-between;
+      position: sticky; top: 0; height: 100dvh;
+    }
+    .nav-list { display: flex; flex-direction: column; gap: 4px; margin-top: 22px; }
+    .nav-btn {
+      width: 100%; text-align: left; padding: 10px 12px; border-radius: 12px;
+      border: 1px solid transparent; background: transparent; color: var(--muted);
+      font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit;
+      display: flex; align-items: center; gap: 10px;
+      transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 180ms var(--ease-spring);
+    }
+    .nav-btn:hover { color: var(--ink); }
+    .nav-btn.active {
+      background: var(--surface); border-color: var(--border-strong);
+      color: var(--ink); box-shadow: var(--shadow-sm);
+    }
+    .nav-btn.active .nav-ic { color: var(--accent); }
+    .nav-badge {
+      margin-left: auto; font-size: 10.5px; font-weight: 700; padding: 1px 7px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent); border: 1px solid var(--accent-bd);
+    }
+
+    .sidebar-foot { display: flex; flex-direction: column; gap: 10px; }
+    .side-balance {
+      border-radius: 13px; padding: 11px 12px; border: 1px solid var(--border-strong);
+      background: var(--surface); cursor: pointer; transition: border-color 180ms ease;
+    }
+    .side-balance:hover { border-color: var(--accent-bd); }
+    .side-balance.low { background: var(--warn-bg); border-color: var(--warn-bd); }
+    .side-tools { display: flex; align-items: center; gap: 6px; }
+
+    /* Mobile Header & Bottom Bar */
+    .mobile-header {
+      display: none; position: sticky; top: 0; z-index: 20;
+      background: var(--sidebar); border-bottom: 1px solid var(--border-strong);
+      padding: 10px 14px; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .mobile-nav {
+      display: none; position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
+      background: var(--surface); border-top: 1px solid var(--border-strong);
+      padding: 6px 4px calc(6px + env(safe-area-inset-bottom));
+      grid-template-columns: repeat(4, 1fr);
+    }
+    .m-nav-btn {
+      border: none; background: transparent; color: var(--muted); cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+      padding: 4px 2px; font-size: 11px; font-weight: 600; font-family: inherit;
+    }
+    .m-nav-btn.active { color: var(--accent); }
+
+    /* Main Workspace */
+    .main {
+      flex: 1; min-width: 0; padding: 24px 28px 42px;
+      max-width: 1120px; width: 100%; margin: 0 auto;
+    }
+
+    /* Section Headers & Cards */
+    .page-head {
+      display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between;
+      gap: 12px; margin-bottom: 16px;
+    }
+    .page-title { margin: 0; font-size: 19px; font-weight: 750; letter-spacing: -0.015em; }
+    .page-sub { margin: 4px 0 0; font-size: 12.5px; color: var(--muted); }
+
+    .card {
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 16px; padding: 16px 18px; box-shadow: var(--shadow);
+    }
+    .card.compact { padding: 12px 14px; border-radius: 13px; box-shadow: var(--shadow-sm); }
+    .card.warn-card { background: var(--warn-bg); border-color: var(--warn-bd); }
+    .card.live-card { border-color: var(--accent-bd); }
+
+    .stack { display: flex; flex-direction: column; gap: 12px; }
+    .row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+    .row-between { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; }
+
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+
+    /* Pills & Badges */
+    .pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      font-size: 11.5px; font-weight: 600; padding: 3px 9px; border-radius: 999px;
+      border: 1px solid var(--done-bd); background: var(--done-soft); color: var(--done-ink);
+      white-space: nowrap;
+    }
+    .pill.accent { background: var(--accent-soft); border-color: var(--accent-bd); color: var(--accent); }
+    .pill.gold { background: var(--gold-soft); border-color: var(--gold-bd); color: var(--gold); }
+    .pill.warn { background: var(--warn); border-color: var(--warn); color: #fff; }
+    .pill.err { background: var(--err-soft); border-color: var(--err-bd); color: var(--err); }
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 7px;
+      border: 1px solid var(--border); background: var(--surface-2); color: var(--ink-2);
+    }
+
+    /* Segmented Control */
+    .seg {
+      display: inline-flex; padding: 3px; border-radius: 10px;
+      background: var(--surface-2); border: 1px solid var(--border); gap: 2px;
+    }
+    .seg-btn {
+      border: none; background: transparent; color: var(--muted);
+      padding: 5px 11px; border-radius: 7px; font-size: 12px; font-weight: 600;
+      cursor: pointer; font-family: inherit; transition: background-color 160ms ease, color 160ms ease;
+    }
+    .seg-btn.active { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-sm); }
+
+    /* Search Input */
+    .search-box { position: relative; flex: 1; min-width: 170px; }
+    .search-ic { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); color: var(--muted); pointer-events: none; }
+    .search-input {
+      width: 100%; border: 1px solid var(--border-strong); background: var(--surface-2);
+      color: var(--ink); border-radius: 9px; padding: 6px 10px 6px 30px; font-size: 12px;
+      font-family: inherit; outline: none;
+    }
+    .search-input:focus { background: var(--surface); border-color: var(--accent); }
+
+    /* Progress Bar with Strictly Clipped Shimmer */
+    .prog-track { height: 6px; border-radius: 999px; background: var(--surface-3); overflow: hidden; }
+    .prog-fill {
+      height: 100%; border-radius: 999px; background: var(--accent);
+      position: relative; overflow: hidden;
+      transition: width 520ms var(--ease-expo);
+    }
+    .prog-fill::after {
+      content: ""; position: absolute; inset: 0; width: 48%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.44), transparent);
+      animation: shimmer 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    /* Charts */
+    .chart-scroll { width: 100%; overflow-x: auto; }
+    .bar-seg { transition: height 420ms var(--ease-expo), y 420ms var(--ease-expo), opacity 160ms ease; }
+    .bar-col:hover .bar-seg { filter: brightness(1.07); }
+
+    /* Drawer & Modal */
+    .overlay {
+      position: fixed; inset: 0; z-index: 50; background: rgba(15, 13, 11, 0.46);
+      display: flex; justify-content: flex-end; backdrop-filter: blur(2px);
+    }
+    .overlay.center { align-items: center; justify-content: center; padding: 16px; }
+    .drawer {
+      width: 100%; max-width: 460px; height: 100%; background: var(--surface);
+      border-left: 1px solid var(--border-strong); padding: 20px; overflow-y: auto;
+      animation: drawerIn 280ms var(--ease-expo) both;
+    }
+    .modal-box {
+      width: 100%; max-width: 520px; max-height: 88dvh; overflow-y: auto;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 20px; padding: 20px 22px; box-shadow: var(--shadow);
+      animation: modalIn 240ms var(--ease-expo) both;
+    }
+    .trace-rail { position: relative; padding-left: 18px; display: flex; flex-direction: column; gap: 10px; }
+    .trace-rail::before {
+      content: ""; position: absolute; left: 5px; top: 10px; bottom: 10px;
+      width: 1px; background: var(--border-strong);
+    }
+    .trace-node {
+      position: relative; border-radius: 12px; padding: 10px 12px;
+      background: var(--surface-2); border: 1px solid var(--border); font-size: 12px;
+    }
+    .trace-node::before {
+      content: ""; position: absolute; left: -17px; top: 14px;
+      width: 9px; height: 9px; border-radius: 50%;
+      background: var(--surface); border: 2px solid var(--accent);
+    }
+
+    .code-box {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 9px 11px; font-size: 12px; word-break: break-all;
+      color: var(--ink-2);
+    }
+
+    /* Tooltip & Toast */
+    .chart-tip {
+      position: fixed; z-index: 70; pointer-events: none; opacity: 0;
+      background: var(--surface); border: 1px solid var(--border-strong);
+      border-radius: 12px; padding: 9px 12px; font-size: 12px; color: var(--ink);
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.22); transition: opacity 140ms ease;
+    }
+    .toast {
+      position: fixed; left: 50%; bottom: 26px; transform: translateX(-50%); z-index: 80;
+      background: var(--ink); color: var(--bg); padding: 9px 16px; border-radius: 999px;
+      font-size: 12.5px; font-weight: 600; opacity: 0; pointer-events: none;
+      transition: opacity 200ms ease; box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+      max-width: 90vw; text-align: center;
+    }
+
+    @keyframes shimmer { 0% { transform: translateX(-110%); } 100% { transform: translateX(220%); } }
+    @keyframes spinSlow { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .spin-slow { animation: spinSlow 2.4s linear infinite; transform-origin: center; }
+    @keyframes drawerIn { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(12px) scale(0.97); } to { opacity: 1; transform: translateY(0) scale(1); } }
+
+    @media (max-width: 920px) {
+      .sidebar { display: none; }
+      .mobile-header { display: flex; }
+      .mobile-nav { display: grid; }
+      .shell { flex-direction: column; }
+      .main { padding: 16px 14px calc(80px + env(safe-area-inset-bottom)); }
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+      .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .toast { bottom: 76px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Login View -->
+  <div id="loginView" class="login-shell hidden">
+    <div class="login-card">
+      <div class="row" style="margin-bottom:14px">
+        <span class="brand-mark" id="loginBrandMark"></span>
+        <div>
+          <div style="font-size:16px;font-weight:750">BiliDrop 管理后台</div>
+          <div style="font-size:12px;color:var(--muted)">知识研报控制台 · 管理员验证</div>
+        </div>
+      </div>
+      <form id="loginForm" class="stack" style="gap:12px">
+        <div>
+          <label for="loginPwd" style="display:block;font-size:12px;color:var(--muted);margin-bottom:6px">管理员密码（ADMIN_PASSWORD）</label>
+          <input id="loginPwd" class="field" type="password" placeholder="请输入 .env 中配置的管理员密码" autocomplete="current-password" required />
+        </div>
+        <div id="loginErr" class="hidden" style="font-size:12px;color:var(--err);background:var(--err-soft);border:1px solid var(--err-bd);padding:8px 10px;border-radius:9px"></div>
+        <button type="submit" class="btn primary" style="width:100%;padding:10px">进入控制台</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Authenticated Console Shell -->
+  <div id="consoleView" class="shell hidden">
+
+    <!-- Desktop Left Sidebar -->
+    <aside class="sidebar">
+      <div>
+        <div class="row" style="padding:2px 4px">
+          <span class="brand-mark" id="sideBrandMark"></span>
+          <div>
+            <div style="font-size:14.5px;font-weight:750;line-height:1.2">BiliDrop</div>
+            <div style="font-size:11px;color:var(--muted)">知识研报控制台</div>
+          </div>
+        </div>
+        <nav class="nav-list" id="sideNav"></nav>
+      </div>
+
+      <div class="sidebar-foot">
+        <div id="sideBalanceCard" class="side-balance" onclick="switchNav('usage')" title="点击查看用量与账单">
+          <div class="row-between" style="font-size:11.5px;color:var(--muted)">
+            <span>DeepSeek 余额</span>
+            <span id="sideBalIcon"></span>
+          </div>
+          <div id="sideBalVal" class="tabular" style="font-size:17px;font-weight:750;margin-top:4px">--</div>
+        </div>
+        <div class="side-tools">
+          <button id="themeToggleDesktop" class="btn sm" style="flex:1" onclick="toggleTheme()"></button>
+          <a href="/share" class="btn sm" title="打开投递页">投递页</a>
+          <button class="btn sm muted" onclick="logout()" title="退出登录" id="logoutBtnDesktop"></button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Mobile Compact Top Header -->
+    <header class="mobile-header">
+      <div class="row" style="gap:8px">
+        <span class="brand-mark" style="width:28px;height:28px;border-radius:9px" id="mobileBrandMark"></span>
+        <span style="font-size:14px;font-weight:750">BiliDrop 后台</span>
+      </div>
+      <div class="row" style="gap:6px">
+        <span id="mobileBalPill" class="pill tabular" onclick="switchNav('usage')" style="cursor:pointer">--</span>
+        <button id="themeToggleMobile" class="btn sm" style="padding:5px 8px" onclick="toggleTheme()"></button>
+        <button class="btn sm muted" style="padding:5px 8px" onclick="logout()" id="logoutBtnMobile"></button>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="main" id="mainWorkspace"></main>
+
+    <!-- Mobile Bottom 4-Tab Thumb Bar -->
+    <nav class="mobile-nav" id="mobileNav"></nav>
+  </div>
+
+  <!-- Dynamic Drawer / Modal Mount -->
+  <div id="overlayRoot"></div>
+  <div id="chartTip" class="chart-tip"></div>
+  <div id="toastBox" class="toast"></div>
+
+  <script>
+    // =========================================================================
+    // BESPOKE 1.6px ARCHIVAL SVG ICON LIBRARY (Zero Emoji, Zero Raw Glyphs)
+    // =========================================================================
+    const SVG_PATHS = {
+      brand: `<rect x="2.5" y="4" width="15" height="12" rx="2.4" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M3.2 5.2L10 10.2L16.8 5.2" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+              <circle cx="10" cy="10.2" r="2.1" fill="currentColor" stroke="none"/>`,
+      inbox: `<path d="M3.5 11.5V15a2 2 0 0 0 2 2h9a2 2 0 0 0 2-2v-3.5" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M3.5 11.5h3.8l1.2 1.8h3l1.2-1.8h3.8" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M5.5 4.2h9l2 7.3h-13l2-7.3Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`,
+      chart: `<path d="M3.5 16.5h13" stroke="currentColor" stroke-width="1.6"/>
+              <rect x="4.8" y="10.2" width="2.6" height="6.3" rx="0.8" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="8.7" y="6.8" width="2.6" height="9.7" rx="0.8" stroke="currentColor" stroke-width="1.5"/>
+              <rect x="12.6" y="4" width="2.6" height="12.5" rx="0.8" stroke="currentColor" stroke-width="1.5"/>`,
+      members: `<rect x="3" y="4.5" width="14" height="11" rx="2.2" stroke="currentColor" stroke-width="1.6"/>
+                <circle cx="7.8" cy="9.2" r="1.8" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M5.2 13.5c.6-1.3 1.5-1.9 2.6-1.9s2 .6 2.6 1.9" stroke="currentColor" stroke-width="1.5"/>
+                <path d="M12.2 8.5h2.6M12.2 11.3h2" stroke="currentColor" stroke-width="1.5"/>`,
+      system: `<path d="M3.5 6.2h13M3.5 10h13M3.5 13.8h13" stroke="currentColor" stroke-width="1.5"/>
+               <circle cx="7.2" cy="6.2" r="1.8" fill="var(--sidebar, var(--surface))" stroke="currentColor" stroke-width="1.6"/>
+               <circle cx="13" cy="10" r="1.8" fill="var(--sidebar, var(--surface))" stroke="currentColor" stroke-width="1.6"/>
+               <circle cx="8.8" cy="13.8" r="1.8" fill="var(--sidebar, var(--surface))" stroke="currentColor" stroke-width="1.6"/>`,
+      running: `<circle cx="10" cy="10" r="6.5" stroke="currentColor" stroke-opacity="0.26" stroke-width="1.8"/>
+                <path d="M10 3.5A6.5 6.5 0 0 1 16.5 10" stroke="currentColor" stroke-width="1.9" class="spin-slow"/>
+                <circle cx="10" cy="10" r="2" fill="currentColor" stroke="none"/>`,
+      done: `<circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.55"/>
+             <path d="M7 10.2l2 2 4-4.2" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/>`,
+      cache: `<path d="M11.2 3.2L5.5 10.6h4.2L8.8 16.8l5.7-7.4h-4.2l.9-6.2Z" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/>`,
+      failed: `<circle cx="10" cy="10" r="6.8" stroke="currentColor" stroke-width="1.55"/>
+               <path d="M7.6 7.6l4.8 4.8M12.4 7.6l-4.8 4.8" stroke="currentColor" stroke-width="1.6"/>`,
+      warn: `<path d="M10 3.6L17 15.8a1 1 0 0 1-.86 1.5H3.86A1 1 0 0 1 3 15.8L10 3.6Z" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/>
+             <path d="M10 8.2v3.6" stroke="currentColor" stroke-width="1.65"/>
+             <circle cx="10" cy="14.2" r="0.9" fill="currentColor" stroke="none"/>`,
+      trace: `<circle cx="5.2" cy="5.5" r="2" stroke="currentColor" stroke-width="1.55"/>
+              <circle cx="5.2" cy="14.5" r="2" stroke="currentColor" stroke-width="1.55"/>
+              <circle cx="14.8" cy="10" r="2" stroke="currentColor" stroke-width="1.55"/>
+              <path d="M5.2 7.5v5M7.2 5.8c3.2.5 4.2 2.2 5.6 3.4M7.2 14.2c3.2-.5 4.2-2.2 5.6-3.4" stroke="currentColor" stroke-width="1.5"/>`,
+      preview: `<path d="M2.8 10s2.6-4.6 7.2-4.6S17.2 10 17.2 10s-2.6 4.6-7.2 4.6S2.8 10 2.8 10Z" stroke="currentColor" stroke-width="1.55"/>
+                <circle cx="10" cy="10" r="2.1" stroke="currentColor" stroke-width="1.55"/>`,
+      rerun: `<path d="M15.6 8.6A5.8 5.8 0 0 0 5.4 6.4M4.4 11.4a5.8 5.8 0 0 0 10.2 2.2" stroke="currentColor" stroke-width="1.6"/>
+              <path d="M15.8 5.2v3.5h-3.5M4.2 14.8v-3.5h3.5" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`,
+      download: `<path d="M10 3.8v8.4M6.6 9.2L10 12.6l3.4-3.4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+                 <path d="M4 14.8v1a1.2 1.2 0 0 0 1.2 1.2h9.6a1.2 1.2 0 0 0 1.2-1.2v-1" stroke="currentColor" stroke-width="1.6"/>`,
+      search: `<circle cx="9" cy="9" r="5.2" stroke="currentColor" stroke-width="1.6"/>
+               <path d="M13 13l3.6 3.6" stroke="currentColor" stroke-width="1.65"/>`,
+      chevron: `<path d="M6 8l4 4 4-4" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`,
+      plus: `<path d="M10 4.5v11M4.5 10h11" stroke="currentColor" stroke-width="1.75"/>`,
+      close: `<path d="M5.5 5.5l9 9M14.5 5.5l-9 9" stroke="currentColor" stroke-width="1.65"/>`,
+      moon: `<path d="M15.4 12.6A5.9 5.9 0 0 1 7.4 4.6a6 6 0 1 0 8 8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>`,
+      sun: `<circle cx="10" cy="10" r="3.4" stroke="currentColor" stroke-width="1.6"/>
+            <path d="M10 3v1.6M10 15.4V17M3 10h1.6M15.4 10H17M5.1 5.1l1.1 1.1M13.8 13.8l1.1 1.1M14.9 5.1l-1.1 1.1M6.2 13.8l-1.1 1.1" stroke="currentColor" stroke-width="1.55"/>`,
+      qr: `<rect x="3.5" y="3.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+           <rect x="11.5" y="3.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+           <rect x="3.5" y="11.5" width="5" height="5" rx="1" stroke="currentColor" stroke-width="1.5"/>
+           <path d="M11.5 11.5h2v2h-2zM14.8 11.5h1.7M11.5 15.2h5" stroke="currentColor" stroke-width="1.5"/>`,
+      disk: `<rect x="3.2" y="4.5" width="13.6" height="11" rx="2" stroke="currentColor" stroke-width="1.55"/>
+             <path d="M3.2 11.4h13.6" stroke="currentColor" stroke-width="1.5"/>
+             <circle cx="13.6" cy="13.5" r="0.9" fill="currentColor" stroke="none"/>`,
+      sweep: `<path d="M4.2 6h11.6M7.6 6V4.4a1 1 0 0 1 1-1h2.8a1 1 0 0 1 1 1V6" stroke="currentColor" stroke-width="1.55"/>
+              <path d="M5.6 6l.7 9.6a1.4 1.4 0 0 0 1.4 1.3h4.6a1.4 1.4 0 0 0 1.4-1.3L14.4 6" stroke="currentColor" stroke-width="1.55"/>`,
+      key: `<circle cx="7.4" cy="10" r="3.2" stroke="currentColor" stroke-width="1.55"/>
+            <path d="M10.6 10h6M14.4 10v2.2M16.4 10v1.6" stroke="currentColor" stroke-width="1.55"/>`,
+      copy: `<rect x="6.5" y="6.5" width="9.5" height="9.5" rx="1.8" stroke="currentColor" stroke-width="1.55"/>
+             <path d="M13.5 6.5V5.2A1.7 1.7 0 0 0 11.8 3.5H5.2A1.7 1.7 0 0 0 3.5 5.2v6.6a1.7 1.7 0 0 0 1.7 1.7h1.3" stroke="currentColor" stroke-width="1.5"/>`,
+      logout: `<path d="M8.5 4.2H5.4a1.6 1.6 0 0 0-1.6 1.6v8.4a1.6 1.6 0 0 0 1.6 1.6h3.1" stroke="currentColor" stroke-width="1.55"/>
+               <path d="M12.5 7l3.2 3-3.2 3M15.7 10H8.2" stroke="currentColor" stroke-width="1.55" stroke-linejoin="round"/>`,
+      activeDot: `<circle cx="10" cy="10" r="3.2" fill="currentColor" stroke="none"/>
+                  <circle cx="10" cy="10" r="6.4" stroke="currentColor" stroke-opacity="0.32" stroke-width="1.4"/>`,
+      lineSolid: `<path d="M2 10h16" stroke="currentColor" stroke-width="2.2"/><circle cx="10" cy="10" r="2.4" fill="currentColor" stroke="none"/>`,
+      lineDash: `<path d="M2 10h4M8.5 10h3M14 10h4" stroke="currentColor" stroke-width="2.1"/>`,
+    };
+    function ic(name, size = 15) {
+      return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 20 20" fill="none" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SVG_PATHS[name] || ""}</svg>`;
+    }
+
+    // =========================================================================
+    // STATE & UTILITIES
+    // =========================================================================
+    const NAV_ITEMS = [
+      { id: "tasks", icon: "inbox", label: "任务与轨迹", short: "任务" },
+      { id: "usage", icon: "chart", label: "用量与账单", short: "账单" },
+      { id: "members", icon: "members", label: "成员与密钥", short: "成员" },
+      { id: "system", icon: "system", label: "通行证与系统", short: "系统" },
+    ];
+
+    const state = {
+      nav: "tasks",
+      theme: localStorage.getItem("bilidrop_theme") || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light"),
+      tasks: [],
+      members: [],
+      analytics: null,
+      stats: null,
+      biliStatus: null,
+      cacheStatus: null,
+      cacheMsg: "",
+      guides: null,
+      maintenance: { enabled: false, message: "系统维护中，预计 10 分钟后恢复，请稍后再试" },
+      setupTab: localStorage.getItem("bilidrop_setup_tab") || "web",
+      sysGuideTab: "web",
+      // Task filters
+      taskStatus: "all",
+      taskMember: "all",
+      taskSearch: "",
+      // Usage filters
+      usageDays: 30,
+      usageMember: "",
+      usageCategory: "all",
+      stackDim: "member",
+      // Signatures for zero-flicker polling
+      lastTasksSig: "",
+      pollTimer: null,
+      qrTimer: null,
+    };
+
+    function esc(s) {
+      return String(s == null ? "" : s)
+        .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+    }
+    function fmtY(v) { return "¥" + Number(v || 0).toFixed(2); }
+    function fmtTime(ts) {
+      if (!ts) return "-";
+      const d = new Date(ts * 1000);
+      const now = new Date();
+      const pad = n => String(n).padStart(2, "0");
+      if (d.toDateString() === now.toDateString()) return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+      return `${pad(d.getMonth() + 1)}-${pad(d.getDate())} ${pad(d.getHours())}:${pad(d.getMinutes())}`;
+    }
+    function fmtEta(sec) {
+      sec = Math.max(0, Math.round(Number(sec || 0)));
+      if (sec < 60) return `约 ${sec} 秒`;
+      return `约 ${Math.floor(sec / 60)} 分 ${sec % 60} 秒`;
+    }
+    function isTaskRunning(st) {
+      return !["done", "failed"].includes(st);
+    }
+
+    let toastTimer = null;
+    function toast(msg) {
+      const el = document.getElementById("toastBox");
+      el.textContent = msg;
+      el.style.opacity = "1";
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = "0"; }, 2400);
+    }
+
+    // LAN-Safe Clipboard Copy (Works over HTTP 192.168.x.x AND HTTPS!)
+    async function copyText(text, label = "内容") {
+      if (!text) return;
+      try {
+        if (navigator.clipboard && window.isSecureContext) {
+          await navigator.clipboard.writeText(text);
+          toast(`已复制${label}`);
+          return;
+        }
+      } catch (_) {}
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.setAttribute("readonly", "");
+        ta.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;";
+        document.body.appendChild(ta);
+        ta.focus(); ta.select(); ta.setSelectionRange(0, text.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) { toast(`已复制${label}`); return; }
+      } catch (_) {}
+      toast("复制失败，请手动选中复制");
+    }
+
+    async function api(url, opts = {}) {
+      const res = await fetch(url, {
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json", ...(opts.headers || {}) },
+        ...opts,
+      });
+      if (res.status === 401) {
+        showLogin();
+        throw new Error("需要管理员登录");
+      }
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) throw new Error(data.detail || `请求失败 (${res.status})`);
+      return data;
+    }
+
+    function applyTheme() {
+      document.documentElement.setAttribute("data-theme", state.theme);
+      localStorage.setItem("bilidrop_theme", state.theme);
+      const isDark = state.theme === "dark";
+      const dBtn = document.getElementById("themeToggleDesktop");
+      const mBtn = document.getElementById("themeToggleMobile");
+      if (dBtn) dBtn.innerHTML = `${ic(isDark ? "sun" : "moon", 13)}<span>${isDark ? "浅纸" : "暖炭"}</span>`;
+      if (mBtn) mBtn.innerHTML = ic(isDark ? "sun" : "moon", 14);
+    }
+    window.toggleTheme = () => {
+      state.theme = state.theme === "dark" ? "light" : "dark";
+      applyTheme();
+    };
+
+    // =========================================================================
+    // NAVIGATION & PERSISTENT CHROME
+    // =========================================================================
+    function renderChrome() {
+      const runningCount = state.tasks.filter(t => isTaskRunning(t.status)).length;
+      document.getElementById("sideNav").innerHTML = NAV_ITEMS.map(it => `
+        <button class="nav-btn ${state.nav === it.id ? "active" : ""}" onclick="switchNav('${it.id}')">
+          <span class="nav-ic">${ic(it.icon, 16)}</span>
+          <span>${it.label}</span>
+          ${it.id === "tasks" && runningCount > 0 ? `<span class="nav-badge tabular">${runningCount}</span>` : ""}
+        </button>`).join("");
+
+      document.getElementById("mobileNav").innerHTML = NAV_ITEMS.map(it => `
+        <button class="m-nav-btn ${state.nav === it.id ? "active" : ""}" onclick="switchNav('${it.id}')">
+          ${ic(it.icon, 17)}<span>${it.short}</span>
+        </button>`).join("");
+
+      // Update Sidebar & Mobile Balance Readout
+      const balObj = (state.analytics && state.analytics.balance) || (state.stats && state.stats.balance);
+      const threshold = Number((state.analytics && state.analytics.low_balance_threshold_cny) ?? (state.stats && state.stats.config && state.stats.config.low_balance_threshold_cny) ?? 20);
+      const sideCard = document.getElementById("sideBalanceCard");
+      const sideVal = document.getElementById("sideBalVal");
+      const sideIc = document.getElementById("sideBalIcon");
+      const mobPill = document.getElementById("mobileBalPill");
+
+      if (balObj && (balObj.ok || balObj.available) && balObj.total_balance != null) {
+        const val = Number(balObj.total_balance);
+        const isLow = val < threshold;
+        sideCard.classList.toggle("low", isLow);
+        sideVal.textContent = fmtY(val);
+        sideVal.style.color = isLow ? "var(--warn)" : "var(--ink)";
+        sideIc.innerHTML = ic(isLow ? "warn" : "activeDot", 13);
+        sideIc.style.color = isLow ? "var(--warn)" : "var(--muted)";
+        mobPill.className = `pill tabular ${isLow ? "warn" : ""}`;
+        mobPill.innerHTML = `${isLow ? ic("warn", 11) : ""}<span>${fmtY(val)}</span>`;
+      } else {
+        sideCard.classList.remove("low");
+        sideVal.textContent = "--";
+        sideIc.innerHTML = ic("activeDot", 13);
+        mobPill.className = "pill tabular";
+        mobPill.textContent = "余额 --";
+      }
+    }
+
+    window.switchNav = async (id) => {
+      state.nav = id;
+      renderChrome();
+      renderWorkspace();
+      if (id === "usage" && !state.analytics) await loadAnalytics(false);
+      if (id === "system") await Promise.all([loadBiliStatus(), loadCacheStatus(), loadStats(false), loadOnboardingGuides(), loadMaintenance()]);
+      if (id === "members") await loadMembers();
+      if (id === "tasks") await loadTasks(false);
+    };
+
+    // =========================================================================
+    // CHARTS (Pure Inline SVG, Harmonious 3-Tone Editorial Scale, Interactive Tooltip)
+    // =========================================================================
+    function renderMainBarSVG(analytics) {
+      const series = analytics.daily_series || [];
+      if (!series.length) return `<div style="padding:28px;text-align:center;font-size:12px;color:var(--muted)">所选时段暂无计费记录</div>`;
+
+      const W = 720, H = 216, padL = 48, padR = 14, padT = 16, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const maxVal = Math.max(0.10, ...series.map(d => Number(d.total_cost || 0))) * 1.18;
+
+      const palette = ["var(--c1)", "var(--c2)", "var(--c3)", "var(--c4)"];
+      const keys = state.stackDim === "member"
+        ? (analytics.members || []).map((m, idx) => ({ k: m.key, name: m.name, col: palette[idx % palette.length] }))
+        : [
+            { k: "llm", name: "LLM 推理", col: "var(--c1)" },
+            { k: "search", name: "联网搜索", col: "var(--c2)" },
+            { k: "asr", name: "ASR 转写", col: "var(--c3)" },
+          ];
+      if (!keys.length) keys.push({ k: "system", name: "总计", col: "var(--c1)" });
+
+      const n = Math.max(1, series.length);
+      const step = plotW / n;
+      const barW = Math.min(30, Math.max(6, step * 0.56));
+
+      let grid = "";
+      for (let i = 0; i <= 3; i++) {
+        const frac = i / 3;
+        const y = padT + plotH * (1 - frac);
+        grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${i === 0 ? "" : "3 3"}" />`;
+        grid += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10.5" class="mono">¥${(maxVal * frac).toFixed(2)}</text>`;
+      }
+
+      const labelStride = n <= 8 ? 1 : n <= 16 ? 2 : 5;
+      let bars = "";
+      series.forEach((d, idx) => {
+        const cx = padL + step * (idx + 0.5);
+        const x = cx - barW / 2;
+        let accY = padT + plotH;
+        const map = state.stackDim === "member" ? (d.by_member || {}) : (d.by_type || {});
+        let segs = "";
+        keys.forEach(item => {
+          const v = Number(map[item.k] || 0);
+          if (v <= 0) return;
+          const h = Math.max(2.5, (v / maxVal) * plotH);
+          accY -= h;
+          segs += `<rect class="bar-seg" x="${x.toFixed(1)}" y="${accY.toFixed(1)}" width="${barW.toFixed(1)}" height="${h.toFixed(1)}" rx="2.5" fill="${item.col}" />`;
+        });
+        const tipData = encodeURIComponent(JSON.stringify({
+          title: d.date,
+          total: fmtY(d.total_cost),
+          rows: keys.map(k => ({ name: k.name, col: k.col, val: fmtY(map[k.k] || 0) })),
+        }));
+        const showLabel = idx === 0 || idx === n - 1 || idx % labelStride === 0;
+        bars += `
+          <g class="bar-col" style="cursor:pointer" onmouseenter="showTip(event,'${tipData}')" onmousemove="moveTip(event)" onmouseleave="hideTip()" onclick="showTip(event,'${tipData}')">
+            <rect x="${(cx - step / 2).toFixed(1)}" y="${padT}" width="${step.toFixed(1)}" height="${plotH}" fill="transparent" />
+            ${segs}
+            ${showLabel ? `<text x="${cx.toFixed(1)}" y="${H - 8}" text-anchor="middle" fill="var(--muted)" font-size="10" class="mono">${d.label}</text>` : ""}
+          </g>`;
+      });
+
+      return `
+        <div class="chart-scroll">
+          <svg viewBox="0 0 ${W} ${H}" style="width:100%;min-width:340px;height:auto;display:block;user-select:none">${grid}${bars}</svg>
+        </div>
+        <div class="row" style="margin-top:10px;font-size:11.5px;color:var(--muted);gap:14px">
+          ${keys.map(k => `<span class="row" style="gap:6px"><span style="width:10px;height:10px;border-radius:3px;background:${k.col};display:inline-block"></span>${esc(k.name)}</span>`).join("")}
+          <span style="margin-left:auto;font-size:11px">悬停或点击柱条查看当日分项</span>
+        </div>`;
+    }
+
+    function renderAreaSVG(series, fnA, fnB, nameA, nameB, colorA, colorB, unitLabel) {
+      if (!series.length) return "";
+      const W = 360, H = 148, padL = 42, padR = 12, padT = 14, padB = 24;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const valsA = series.map(fnA), valsB = series.map(fnB);
+      const maxVal = Math.max(2, ...valsA, ...valsB) * 1.18;
+      const n = series.length;
+
+      const pts = (vals) => vals.map((v, i) => {
+        const x = n === 1 ? padL + plotW / 2 : padL + (plotW * i) / (n - 1);
+        const y = padT + plotH * (1 - v / maxVal);
+        return [x, y, v];
+      });
+      const makePath = (p) => p.length === 1 ? `M ${padL},${p[0][1].toFixed(1)} L ${W - padR},${p[0][1].toFixed(1)}` : p.map((pt, i) => `${i === 0 ? "M" : "L"} ${pt[0].toFixed(1)},${pt[1].toFixed(1)}`).join(" ");
+      const makeArea = (p) => {
+        const firstX = p.length === 1 ? padL : p[0][0];
+        const lastX = p.length === 1 ? W - padR : p[p.length - 1][0];
+        return `${makePath(p)} L ${lastX.toFixed(1)},${(padT + plotH).toFixed(1)} L ${firstX.toFixed(1)},${(padT + plotH).toFixed(1)} Z`;
+      };
+
+      const pA = pts(valsA), pB = pts(valsB);
+      let grid = "";
+      for (let i = 0; i <= 2; i++) {
+        const y = padT + plotH * (1 - i / 2);
+        const v = Math.round((maxVal * i) / 2);
+        grid += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="var(--border)" stroke-dasharray="${i === 0 ? "" : "3 3"}" />`;
+        grid += `<text x="${padL - 6}" y="${(y + 4).toFixed(1)}" text-anchor="end" fill="var(--muted)" font-size="10" class="mono">${v}${unitLabel}</text>`;
+      }
+      const xLabels = n <= 1
+        ? `<text x="${(padL + plotW / 2).toFixed(1)}" y="${H - 6}" text-anchor="middle" fill="var(--muted)" font-size="10" class="mono">${series[0].label}</text>`
+        : `<text x="${padL}" y="${H - 6}" text-anchor="start" fill="var(--muted)" font-size="10" class="mono">${series[0].label}</text>
+           <text x="${W - padR}" y="${H - 6}" text-anchor="end" fill="var(--muted)" font-size="10" class="mono">${series[n - 1].label}</text>`;
+
+      const sliceW = n <= 1 ? plotW : plotW / (n - 1);
+      const hitCols = series.map((d, i) => {
+        const cx = pA[i][0];
+        const tipData = encodeURIComponent(JSON.stringify({
+          title: d.date,
+          total: "",
+          rows: [
+            { name: nameA, col: colorA, val: `${valsA[i]}${unitLabel}` },
+            { name: nameB, col: colorB, val: `${valsB[i]}${unitLabel}` },
+          ],
+        }));
+        return `<rect x="${(cx - sliceW / 2).toFixed(1)}" y="${padT}" width="${sliceW.toFixed(1)}" height="${plotH}" fill="transparent" style="cursor:pointer"
+          onmouseenter="showTip(event,'${tipData}')" onmousemove="moveTip(event)" onmouseleave="hideTip()" onclick="showTip(event,'${tipData}')" />`;
+      }).join("");
+
+      return `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block;user-select:none">
+          ${grid}
+          <path d="${makeArea(pA)}" fill="${colorA}" fill-opacity="0.12" />
+          <path d="${makePath(pA)}" fill="none" stroke="${colorA}" stroke-width="2" stroke-linejoin="round" />
+          <path d="${makeArea(pB)}" fill="${colorB}" fill-opacity="0.14" />
+          <path d="${makePath(pB)}" fill="none" stroke="${colorB}" stroke-width="1.8" stroke-dasharray="4 3" stroke-linejoin="round" />
+          ${pA.map(pt => `<circle cx="${pt[0].toFixed(1)}" cy="${pt[1].toFixed(1)}" r="2.2" fill="${colorA}" />`).join("")}
+          ${xLabels}
+          ${hitCols}
+        </svg>`;
+    }
+
+    window.showTip = (ev, encoded) => {
+      const tip = document.getElementById("chartTip");
+      const d = JSON.parse(decodeURIComponent(encoded));
+      tip.innerHTML = `
+        <div class="row-between" style="font-weight:700;padding-bottom:5px;margin-bottom:5px;border-bottom:1px solid var(--border);gap:14px">
+          <span class="mono">${esc(d.title)}</span>
+          ${d.total ? `<span class="tabular" style="color:var(--accent)">${esc(d.total)}</span>` : ""}
+        </div>
+        ${d.rows.map(r => `
+          <div class="row-between" style="font-size:11.5px;padding:2px 0;gap:14px">
+            <span class="row" style="gap:6px"><span style="width:8px;height:8px;border-radius:2px;background:${r.col};display:inline-block"></span>${esc(r.name)}</span>
+            <span class="mono tabular" style="font-weight:600">${esc(r.val)}</span>
+          </div>`).join("")}`;
+      tip.style.opacity = "1";
+      moveTip(ev);
+    };
+    window.moveTip = (ev) => {
+      const tip = document.getElementById("chartTip");
+      tip.style.left = Math.min(window.innerWidth - 210, Math.max(10, ev.clientX + 14)) + "px";
+      tip.style.top = Math.max(12, ev.clientY - 76) + "px";
+    };
+    window.hideTip = () => { document.getElementById("chartTip").style.opacity = "0"; };
+
+    // =========================================================================
+    // VIEW 1: TASKS & AGENT TRACE (Default Landing View)
+    // =========================================================================
+    function renderTasksView() {
+      const running = state.tasks.filter(t => isTaskRunning(t.status)).length;
+      const done = state.tasks.filter(t => t.status === "done").length;
+      const failed = state.tasks.filter(t => t.status === "failed").length;
+
+      const filtered = state.tasks.filter(t => {
+        if (state.taskStatus === "running" && !isTaskRunning(t.status)) return false;
+        if (state.taskStatus === "done" && t.status !== "done") return false;
+        if (state.taskStatus === "failed" && t.status !== "failed") return false;
+        if (state.taskMember !== "all" && String(t.member_id) !== String(state.taskMember)) return false;
+        if (state.taskSearch) {
+          const hay = `${t.title || ""} ${t.canonical_id || ""} ${t.member_name || ""}`.toLowerCase();
+          if (!hay.includes(state.taskSearch.toLowerCase())) return false;
+        }
+        return true;
+      });
+
+      return `
+        <div class="stack" style="gap:14px">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">任务与 Agent 轨迹</h1>
+              <p class="page-sub">实时追踪队列、预计耗时与失败报错；点击任意任务可透视 AI 推理与联网查证轨迹</p>
+            </div>
+            <div class="row">
+              <span class="pill accent tabular">${ic("running", 13)} 运行中 ${running}</span>
+              <span class="pill tabular">${ic("done", 13)} 已完成 ${done}</span>
+              <span class="pill err tabular">${ic("failed", 13)} 失败 ${failed}</span>
+            </div>
+          </div>
+
+          <!-- Filter Strip -->
+          <div class="card compact row" style="gap:10px">
+            <div class="seg">
+              ${[["all", "全部"], ["running", "运行中"], ["done", "已完成"], ["failed", "失败"]].map(([id, lb]) => `
+                <button class="seg-btn ${state.taskStatus === id ? "active" : ""}" onclick="setTaskStatus('${id}')">${lb}</button>
+              `).join("")}
+            </div>
+            <div class="select-wrap">
+              <select class="select-el" onchange="setTaskMember(this.value)">
+                <option value="all" ${state.taskMember === "all" ? "selected" : ""}>全部成员</option>
+                ${state.members.map(m => `<option value="${m.id}" ${String(state.taskMember) === String(m.id) ? "selected" : ""}>${esc(m.name)}</option>`).join("")}
+              </select>
+              <span class="select-chev">${ic("chevron", 13)}</span>
+            </div>
+            <div class="search-box">
+              <span class="search-ic">${ic("search", 14)}</span>
+              <input class="search-input" type="text" value="${esc(state.taskSearch)}" oninput="setTaskSearch(this.value)" placeholder="搜索视频标题或 BV 号" />
+            </div>
+            <button class="btn sm" onclick="loadTasks(true)">${ic("rerun", 13)}<span>刷新</span></button>
+          </div>
+
+          <!-- Task Cards -->
+          <div class="stack" style="gap:10px">
+            ${filtered.length === 0 ? `
+              <div class="card" style="text-align:center;padding:34px;font-size:13px;color:var(--muted)">暂无符合条件的投递任务</div>
+            ` : filtered.map(t => {
+              const isRun = isTaskRunning(t.status);
+              const isFail = t.status === "failed";
+              const isCache = !!t.cache_hit;
+              const pillCls = isRun ? "accent" : isFail ? "err" : isCache ? "gold" : "";
+              const stIcon = isRun ? "running" : isFail ? "failed" : isCache ? "cache" : "done";
+              const stText = isRun ? (t.stage_label || t.status) : isFail ? "已失败" : isCache ? "缓存秒发" : "已送达";
+              const costVal = Number(t.cost_cny || 0);
+              return `
+                <div class="card ${isRun ? "live-card" : ""}" style="padding:14px 16px">
+                  <div class="row-between" style="align-items:flex-start;gap:12px">
+                    <div style="flex:1;min-width:220px" class="stack">
+                      <div class="row" style="gap:7px">
+                        <span class="mono tabular" style="font-size:11.5px;color:var(--muted)">${fmtTime(t.created_at)}</span>
+                        <span class="tag">${esc(t.member_name || "-")}</span>
+                        <span class="pill ${pillCls}">${ic(stIcon, 12)}<span>${esc(stText)}</span></span>
+                        <span class="tag mono tabular" style="${isCache ? "background:var(--gold-soft);border-color:var(--gold-bd);color:var(--gold)" : ""}">
+                          ${isCache ? "¥0.00" : fmtY(costVal)}
+                        </span>
+                        ${t.canonical_id ? `<span class="mono" style="font-size:11px;color:var(--muted);padding-left:6px;border-left:1px solid var(--border)">${esc(t.canonical_id)}</span>` : ""}
+                      </div>
+                      <div style="font-size:14px;font-weight:700;line-height:1.4;word-break:break-word">${esc(t.title)}</div>
+                      ${isRun ? `
+                        <div style="max-width:420px;display:flex;flex-direction:column;gap:5px">
+                          <div class="prog-track"><div class="prog-fill" style="width:${Math.max(5, Number(t.progress_pct || 8))}%"></div></div>
+                          <div class="row-between tabular" style="font-size:11.5px;color:var(--accent);font-weight:600">
+                            <span>进度 ${Number(t.progress_pct || 0)}%</span>
+                            <span>${t.eta_seconds ? fmtEta(t.eta_seconds) : "正在收尾"}</span>
+                          </div>
+                        </div>` : ""}
+                      ${t.error_message ? `
+                        <div class="row" style="font-size:12px;padding:7px 10px;border-radius:9px;background:var(--err-soft);border:1px solid var(--err-bd);color:var(--err)">
+                          ${ic("warn", 13)}<span style="word-break:break-word">${esc(t.error_message)}</span>
+                        </div>` : ""}
+                    </div>
+                    <div class="row" style="gap:6px;flex-shrink:0">
+                      <button class="btn sm soft" onclick="openTraceDrawer('${esc(t.id)}')">${ic("trace", 13)}<span>执行轨迹</span></button>
+                      ${t.cache_id ? `<a class="btn sm" href="/api/admin/reports/${t.cache_id}/preview" target="_blank" rel="noopener">${ic("preview", 13)}<span>预览</span></a>` : ""}
+                      ${t.cache_id ? `<a class="btn sm muted" href="/api/admin/reports/${t.cache_id}/archive">${ic("download", 13)}<span>ZIP</span></a>` : ""}
+                      <button class="btn sm muted" onclick="retryTask('${esc(t.id)}', true)">${ic("rerun", 12)}<span>重跑</span></button>
+                    </div>
+                  </div>
+                </div>`;
+            }).join("")}
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // VIEW 2: USAGE & BILLING (DeepSeek Open Platform Multi-Chart Analytics)
+    // =========================================================================
+    function renderUsageView() {
+      const a = state.analytics;
+      if (!a) return `<div class="card" style="text-align:center;padding:42px;color:var(--muted);font-size:13px">正在加载用量与账单数据…</div>`;
+
+      const s = a.summary || {};
+      const bal = a.balance || {};
+      const threshold = Number(a.low_balance_threshold_cny ?? 20);
+      const hasBal = (bal.ok || bal.available) && bal.total_balance != null;
+      const balVal = hasBal ? Number(bal.total_balance) : null;
+      const isLow = hasBal && balVal < threshold;
+      const pp = a.pricing_period || {};
+      const isOffPeak = pp.mode === "off_peak" || pp.is_peak === false;
+      const series = a.daily_series || [];
+
+      const exportQs = new URLSearchParams({
+        days: String(state.usageDays),
+        category: state.usageCategory,
+        ...(state.usageMember ? { member_id: String(state.usageMember) } : {}),
+      }).toString();
+
+      return `
+        <div class="stack" style="gap:14px">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">用量与账单</h1>
+              <p class="page-sub">按北京时间（GMT+8）统计，依据 DeepSeek 官方峰谷价与上下文缓存命中精准核算</p>
+            </div>
+            <span class="pill ${isOffPeak ? "gold" : "accent"}">
+              ${ic(isOffPeak ? "moon" : "sun", 13)}
+              <span>${esc(pp.label || (isOffPeak ? "当前：空闲时段（5 折计费）" : "当前：高峰时段"))}</span>
+            </span>
+          </div>
+
+          <!-- LAYER 1: Pinned Account Floor -->
+          <div class="grid-2">
+            <div class="card ${isLow ? "warn-card" : ""} row-between">
+              <div>
+                <div class="row" style="font-size:12px;color:${isLow ? "var(--warn)" : "var(--muted)"};gap:7px">
+                  <span>DeepSeek 官网实时余额</span>
+                  ${hasBal ? `
+                    <span class="pill ${isLow ? "warn" : ""}" style="font-size:11px;padding:2px 8px">
+                      ${isLow ? `${ic("warn", 11)} 低于 ¥${threshold.toFixed(0)} 预警线` : `${ic("done", 11)} 预警线 ¥${threshold.toFixed(0)}`}
+                    </span>` : ""}
+                </div>
+                <div class="tabular" style="font-size:28px;font-weight:750;letter-spacing:-0.02em;margin-top:6px;color:${isLow ? "var(--warn)" : "var(--ink)"}">
+                  ${hasBal ? fmtY(balVal) : "--"}
+                  <span style="font-size:12px;font-weight:500;color:var(--muted)">CNY</span>
+                </div>
+                ${hasBal ? `<div class="tabular" style="font-size:11.5px;color:var(--muted);margin-top:4px">充值 ${fmtY(bal.topped_up_balance)} · 赠金 ${fmtY(bal.granted_balance)}</div>` : (bal.error ? `<div style="font-size:11px;color:var(--muted);margin-top:4px">${esc(bal.error)}</div>` : "")}
+              </div>
+              <button class="btn sm" onclick="loadAnalytics(true)">${ic("rerun", 13)}<span>刷新</span></button>
+            </div>
+
+            <div class="card row-between">
+              <div>
+                <div style="font-size:12px;color:var(--muted)">BiliDrop 累计消费金额</div>
+                <div class="tabular" style="font-size:28px;font-weight:750;letter-spacing:-0.02em;margin-top:6px">
+                  ${fmtY(a.lifetime_cost_cny)}
+                  <span style="font-size:12px;font-weight:500;color:var(--muted)">CNY</span>
+                </div>
+              </div>
+              <div style="text-align:right;font-size:12px">
+                <div class="tabular" style="font-weight:700;color:var(--gold);display:inline-flex;align-items:center;gap:4px">
+                  ${ic("cache", 13)} 所选期省约 ${fmtY(s.total_saved_cny)}
+                </div>
+                <div style="color:var(--muted);margin-top:3px">共享缓存与上下文复用</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- LAYER 2: Global Filter Strip + Export CSV -->
+          <div class="card compact row-between">
+            <div class="row">
+              <div class="seg">
+                ${[[1, "今日"], [7, "近 7 天"], [30, "近 30 天"]].map(([d, lb]) => `
+                  <button class="seg-btn ${state.usageDays === d ? "active" : ""}" onclick="setUsageDays(${d})">${lb}</button>
+                `).join("")}
+              </div>
+              <div class="select-wrap">
+                <select class="select-el" onchange="setUsageMember(this.value)">
+                  <option value="" ${!state.usageMember ? "selected" : ""}>成员：全部</option>
+                  ${state.members.map(m => `<option value="${m.id}" ${String(state.usageMember) === String(m.id) ? "selected" : ""}>成员：${esc(m.name)}</option>`).join("")}
+                </select>
+                <span class="select-chev">${ic("chevron", 13)}</span>
+              </div>
+              <div class="select-wrap">
+                <select class="select-el" onchange="setUsageCategory(this.value)">
+                  <option value="all" ${state.usageCategory === "all" ? "selected" : ""}>调用类型：全部</option>
+                  <option value="llm" ${state.usageCategory === "llm" ? "selected" : ""}>仅 LLM 推理</option>
+                  <option value="search" ${state.usageCategory === "search" ? "selected" : ""}>仅联网搜索</option>
+                  <option value="asr" ${state.usageCategory === "asr" ? "selected" : ""}>仅 ASR 转写</option>
+                </select>
+                <span class="select-chev">${ic("chevron", 13)}</span>
+              </div>
+            </div>
+            <a class="btn sm ink" href="/api/admin/usage/export.csv?${exportQs}">
+              ${ic("download", 13)}<span>导出账单 CSV</span>
+            </a>
+          </div>
+
+          <!-- LAYER 3A: 3 Single-Metric KPI Cards -->
+          <div class="grid-3">
+            <div class="card">
+              <div style="font-size:12px;color:var(--muted)">所选时段消费金额</div>
+              <div class="tabular" style="font-size:24px;font-weight:750;color:var(--accent);margin-top:5px">${fmtY(s.total_cost_cny)}</div>
+              <div class="tabular" style="font-size:11.5px;color:var(--muted);margin-top:5px">平均单篇约 ${fmtY(s.avg_report_cost_cny)} · 共 ${Number(s.calls || 0)} 次调用</div>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;color:var(--muted)">交付研报次数</div>
+              <div class="tabular" style="font-size:24px;font-weight:750;margin-top:5px">${Number(s.total_reports || 0)} <span style="font-size:12px;font-weight:400;color:var(--muted)">篇</span></div>
+              <div class="tabular" style="font-size:11.5px;color:var(--gold);margin-top:5px">其中共享缓存秒发 ${Number(s.cache_hits || 0)} 篇（省约 ${fmtY(s.cache_saved_cny)}）</div>
+            </div>
+            <div class="card">
+              <div style="font-size:12px;color:var(--muted)">模型 Tokens 总量</div>
+              <div class="tabular" style="font-size:24px;font-weight:750;margin-top:5px">${Number(s.total_tokens || 0).toLocaleString()}</div>
+              <div class="tabular" style="font-size:11.5px;color:var(--muted);margin-top:5px">上下文缓存命中率 <strong style="color:var(--ink)">${Number(s.cache_hit_rate_pct || 0)}%</strong></div>
+            </div>
+          </div>
+
+          <!-- LAYER 3B: Main Interactive Stacked Daily Spend Bar Chart -->
+          <div class="card">
+            <div class="row-between" style="margin-bottom:12px">
+              <div class="row" style="gap:10px;align-items:baseline">
+                <span style="font-size:14px;font-weight:700">每日消费金额（CNY）</span>
+                <span class="tabular" style="font-size:14px;font-weight:700;color:var(--accent)">${fmtY(s.total_cost_cny)}</span>
+              </div>
+              <div class="seg">
+                <button class="seg-btn ${state.stackDim === "member" ? "active" : ""}" onclick="setStackDim('member')">按成员</button>
+                <button class="seg-btn ${state.stackDim === "type" ? "active" : ""}" onclick="setStackDim('type')">按调用类型</button>
+              </div>
+            </div>
+            ${renderMainBarSVG(a)}
+          </div>
+
+          <!-- LAYER 3C: Two Side-by-Side Interactive Area Sub-Charts -->
+          <div class="grid-2">
+            <div class="card">
+              <div class="row-between" style="margin-bottom:8px">
+                <span style="font-size:12.5px;font-weight:700">每日研报交付 vs 共享缓存命中</span>
+                <span class="mono tabular" style="font-size:11.5px;color:var(--muted)">${Number(s.total_reports || 0)} 篇 / ${Number(s.cache_hits || 0)} 命中</span>
+              </div>
+              ${renderAreaSVG(series, d => d.reports || 0, d => d.cache_hits || 0, "总交付研报", "缓存秒发", "var(--c1)", "var(--c3)", " 篇")}
+              <div class="row" style="font-size:11px;color:var(--muted);margin-top:6px;gap:14px">
+                <span class="row" style="gap:5px"><span style="color:var(--c1)">${ic("lineSolid", 14)}</span>总交付研报</span>
+                <span class="row" style="gap:5px"><span style="color:var(--c3)">${ic("lineDash", 14)}</span>零费用缓存秒发</span>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="row-between" style="margin-bottom:8px">
+                <span style="font-size:12.5px;font-weight:700">每日 Token 消耗 vs 上下文缓存命中 (k)</span>
+                <span class="mono tabular" style="font-size:11.5px;color:var(--muted)">命中率 ${Number(s.cache_hit_rate_pct || 0)}%</span>
+              </div>
+              ${renderAreaSVG(series, d => Math.round((d.total_tokens || 0) / 1000), d => Math.round((d.cache_hit_tokens || 0) / 1000), "总消耗 Tokens", "缓存命中 Tokens", "var(--c2)", "var(--c3)", "k")}
+              <div class="row" style="font-size:11px;color:var(--muted);margin-top:6px;gap:14px">
+                <span class="row" style="gap:5px"><span style="color:var(--c2)">${ic("lineSolid", 14)}</span>总消耗 Tokens</span>
+                <span class="row" style="gap:5px"><span style="color:var(--c3)">${ic("lineDash", 14)}</span>命中缓存（¥0.02/M）</span>
+              </div>
+            </div>
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // VIEW 3: MEMBERS & API TOKENS
+    // =========================================================================
+    function renderMembersView() {
+      return `
+        <div class="stack" style="gap:14px">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">成员与专属 Token</h1>
+              <p class="page-sub">管理每位成员的可用点数、每日上限与费用贡献，一键导出各端配置指引</p>
+            </div>
+            <button class="btn primary" onclick="openAddMemberModal()">${ic("plus", 14)}<span>签发成员名片</span></button>
+          </div>
+
+          <div class="stack" style="gap:10px">
+            ${state.members.length === 0 ? `
+              <div class="card" style="text-align:center;padding:34px;color:var(--muted);font-size:13px">尚未添加成员，点击右上角「签发成员名片」开始</div>
+            ` : state.members.map(m => {
+              const isInf = m.is_unlimited || Number(m.credits_remaining) < 0;
+              const rem = Number(m.credits_remaining || 0);
+              const lowCredit = !isInf && rem <= 2;
+              const dLim = Number(m.daily_limit || 0);
+              const dUsed = Number(m.daily_used || 0);
+              return `
+              <div class="card row-between" style="flex-wrap:wrap;gap:12px">
+                <div style="min-width:220px;flex:1" class="stack">
+                  <div class="row" style="gap:7px;flex-wrap:wrap">
+                    <strong style="font-size:14.5px">${esc(m.name)}</strong>
+                    <span class="pill ${m.enabled ? "" : "err"}" style="font-size:11px;padding:2px 8px">
+                      ${ic(m.enabled ? "done" : "failed", 11)} ${m.enabled ? "启用中" : "已停用"}
+                    </span>
+                    <span class="pill tabular ${lowCredit ? "warn" : ""}" style="font-size:11px;padding:2px 8px">
+                      ${isInf ? "无限次" : `余 ${rem} 次`}
+                    </span>
+                    ${dLim > 0 ? `<span class="tag tabular" style="font-size:11px;color:var(--muted)">今日 ${dUsed}/${dLim}</span>` : ""}
+                    ${m.note ? `<span class="tag" style="font-size:11px;color:var(--gold)">${esc(m.note)}</span>` : ""}
+                    <span class="tag mono" style="font-size:11px;color:var(--muted)">${esc(m.token_hint)}</span>
+                  </div>
+                  <div class="row" style="font-size:12px;color:var(--muted);gap:12px;flex-wrap:wrap">
+                    <span>收件：${esc(m.email)}</span>
+                    <span style="padding-left:10px;border-left:1px solid var(--border)">近 30 天 <strong class="tabular" style="color:var(--ink)">${Number(m.reports_30d || 0)} 篇</strong></span>
+                    <span style="padding-left:10px;border-left:1px solid var(--border)">消费 <strong class="tabular" style="color:var(--accent)">${fmtY(m.cost_30d)}</strong></span>
+                    ${!m.allow_force_refresh ? `<span style="padding-left:10px;border-left:1px solid var(--border)">缓存强制复用</span>` : ""}
+                  </div>
+                </div>
+                <div class="row" style="gap:6px;flex-wrap:wrap">
+                  ${!isInf ? `<button class="btn sm" onclick="quickTopUp(${m.id}, 5, '${esc(m.name)}')">+5</button>` : ""}
+                  ${!isInf ? `<button class="btn sm" onclick="quickTopUp(${m.id}, 20, '${esc(m.name)}')">+20</button>` : ""}
+                  <button class="btn sm" onclick="openEditMemberModal(${m.id})">调额</button>
+                  <button class="btn sm soft" onclick="openSetupModal(${m.id})">${ic("key", 13)}<span>配置指引</span></button>
+                  <button class="btn sm" onclick="toggleMember(${m.id}, ${!m.enabled})">${m.enabled ? "停用" : "启用"}</button>
+                  <button class="btn sm muted" onclick="resetToken(${m.id}, '${esc(m.name)}')">重置</button>
+                  <button class="btn sm danger" onclick="deleteMember(${m.id}, '${esc(m.name)}')">删除</button>
+                </div>
+              </div>`;
+            }).join("")}
+          </div>
+        </div>`;
+    }
+
+    // =========================================================================
+    // VIEW 4: BILIBILI PASS & NAS SYSTEM / CACHE MAINTENANCE
+    // =========================================================================
+    function renderSystemView() {
+      const bs = state.biliStatus || {};
+      const cs = state.cacheStatus || { total_mb: 0, item_count: 0, expired_count: 0, expired_mb: 0, ttl_days: 7, reference_limit_mb: 1024 };
+      const cfg = (state.stats && state.stats.config) || {};
+      const pctUsed = Math.min(100, Math.round((Number(cs.total_mb || 0) / Math.max(1, Number(cs.reference_limit_mb || 1024))) * 100));
+
+      return `
+        <div class="stack" style="gap:14px">
+          <div class="page-head">
+            <div>
+              <h1 class="page-title">通行证与系统维护</h1>
+              <p class="page-sub">B 站共享登录态、本地磁盘缓存一键清理、维护开关与研报引擎参数</p>
+            </div>
+          </div>
+
+          <!-- Bilibili Shared Session -->
+          <div class="card row-between">
+            <div class="stack" style="gap:5px">
+              <div class="row mono" style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--accent)">
+                ${ic("qr", 13)}<span>BILIBILI PASS</span>
+              </div>
+              <div style="font-size:14.5px;font-weight:700">
+                ${bs.logged_in ? `已登录：${esc(bs.uname || "B 站用户")}（每日自动续期 Cookie）` : "尚未登录 B 站共享账号（未登录将无法直取 AI 字幕）"}
+              </div>
+              ${bs.detail ? `<div style="font-size:12px;color:var(--muted)">${esc(bs.detail)}</div>` : ""}
+            </div>
+            <div class="row" style="gap:8px">
+              <button class="btn primary sm" onclick="startBiliQR()">${ic("qr", 13)}<span>${bs.logged_in ? "扫码换绑" : "扫码登录"}</span></button>
+              ${bs.logged_in ? `<button class="btn sm" onclick="refreshBiliCookie()">${ic("rerun", 13)}<span>检查续期</span></button>` : ""}
+              ${bs.logged_in ? `<button class="btn sm danger" onclick="logoutBili()">退出</button>` : ""}
+            </div>
+          </div>
+
+          <!-- NAS Cache Storage Monitor & One-Click Clean -->
+          <div class="card stack" style="gap:14px">
+            <div class="row-between">
+              <div class="stack" style="gap:5px">
+                <div class="row mono" style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--accent)">
+                  ${ic("disk", 13)}<span>STORAGE & CACHE</span>
+                </div>
+                <div style="font-size:14.5px;font-weight:700">
+                  本地缓存与关键帧占用（<span class="tabular">${Number(cs.total_mb || 0).toFixed(2)} MB</span>，共 ${Number(cs.item_count || 0)} 份归档）
+                </div>
+              </div>
+              <div class="row" style="gap:8px">
+                <button class="btn sm" onclick="cleanCache('expired')">${ic("sweep", 13)}<span>清理过期 (${Number(cs.expired_count || 0)} 份)</span></button>
+                <button class="btn sm danger" onclick="cleanCache('all')">${ic("sweep", 13)}<span>清空全部缓存</span></button>
+              </div>
+            </div>
+
+            <div class="stack" style="gap:6px">
+              <div class="prog-track" style="height:8px">
+                <div style="height:100%;border-radius:999px;background:var(--accent);width:${Math.max(2, pctUsed)}%;transition:width 450ms var(--ease-expo)"></div>
+              </div>
+              <div class="row-between" style="font-size:12px;color:var(--muted)">
+                <span>含超清矢量导图、关键帧、临时音轨与原始归档（默认 ${Number(cs.ttl_days || 7)} 天自动过期）</span>
+                <span class="mono tabular">${Number(cs.total_mb || 0).toFixed(2)} MB / ${Number(cs.reference_limit_mb || 1024)} MB 参考线</span>
+              </div>
+            </div>
+            ${state.cacheMsg ? `<div class="pill" style="align-self:flex-start">${ic("done", 13)}<span>${esc(state.cacheMsg)}</span></div>` : ""}
+          </div>
+
+          <!-- Global Maintenance Mode Switch -->
+          <div class="card stack" style="gap:10px;${state.maintenance && state.maintenance.enabled ? "border-color:var(--warn)" : ""}">
+            <div class="row-between">
+              <div class="stack" style="gap:4px">
+                <div class="row mono" style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:${state.maintenance && state.maintenance.enabled ? "var(--warn)" : "var(--accent)"}">
+                  ${ic(state.maintenance && state.maintenance.enabled ? "warn" : "activeDot", 13)}<span>MAINTENANCE GUARDRAIL</span>
+                </div>
+                <div style="font-size:14.5px;font-weight:700">
+                  全局维护模式：${state.maintenance && state.maintenance.enabled ? "已开启（暂停接受外部新投递）" : "正常运行（接受成员投递）"}
+                </div>
+              </div>
+              <button class="btn sm ${state.maintenance && state.maintenance.enabled ? "primary" : "danger"}" onclick="toggleMaintenanceMode(${!(state.maintenance && state.maintenance.enabled)})">
+                ${state.maintenance && state.maintenance.enabled ? "恢复正常投递" : "一键暂停新投递"}
+              </button>
+            </div>
+            <div class="row" style="gap:8px">
+              <input id="maintMsgInput" class="field" style="flex:1;font-size:12.5px" value="${esc((state.maintenance && state.maintenance.message) || "")}" placeholder="维护提示文案（成员投递时直接看到）" />
+              <button class="btn sm" onclick="saveMaintenanceMessage()">保存提示文案</button>
+            </div>
+          </div>
+
+          <!-- Triple-Platform Distribution Templates (Live Editable, Zero Redeploy!) -->
+          <div class="card stack" style="gap:12px">
+            <div class="row-between" style="flex-wrap:wrap;gap:8px">
+              <div class="stack" style="gap:4px">
+                <div class="row mono" style="font-size:11px;font-weight:700;letter-spacing:0.06em;color:var(--accent)">
+                  ${ic("copy", 13)}<span>MEMBER ONBOARDING TEMPLATES</span>
+                </div>
+                <div style="font-size:14.5px;font-weight:700">三端转发文案与链接模板（即时保存生效）</div>
+              </div>
+              <div class="row" style="gap:6px">
+                <div class="seg">
+                  <button class="seg-btn ${state.sysGuideTab === "web" ? "active" : ""}" onclick="setSysGuideTab('web')">纯网页直用</button>
+                  <button class="seg-btn ${state.sysGuideTab === "ios" ? "active" : ""}" onclick="setSysGuideTab('ios')">iPhone 快捷指令</button>
+                  <button class="seg-btn ${state.sysGuideTab === "android" ? "active" : ""}" onclick="setSysGuideTab('android')">Android 伴侣 APK</button>
+                </div>
+              </div>
+            </div>
+            ${(() => {
+              const g = state.guides || {};
+              const tab = ["web", "ios", "android"].includes(state.sysGuideTab) ? state.sysGuideTab : "web";
+              const isWeb = tab === "web";
+              const isAnd = tab === "android";
+              const urlVal = isAnd ? (g.android_apk_url || "") : (g.ios_shortcut_url || "");
+              const tplVal = isWeb ? (g.web_template || "") : (isAnd ? (g.android_template || "") : (g.ios_template || ""));
+              const urlLabel = isAnd
+                ? 'Android APK 下载直链（占位符 <span class="mono">{apk_url}</span>）'
+                : 'iCloud 快捷指令链接（占位符 <span class="mono">{shortcut_url}</span>）';
+              return `
+                <div class="stack" style="gap:8px">
+                  ${!isWeb ? `
+                  <div>
+                    <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">${urlLabel}</label>
+                    <input id="sysGuideUrl" class="field mono" style="font-size:12.5px" value="${esc(urlVal)}" />
+                  </div>` : ""}
+                  <div>
+                    <label style="display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px">转发文案模板（支持 <span class="mono">{bind_url}</span> / <span class="mono">{token}</span> / <span class="mono">{apk_url}</span> / <span class="mono">{shortcut_url}</span> 自动替换）</label>
+                    <textarea id="sysGuideTpl" class="field" rows="8" style="font-size:12.5px;line-height:1.55;resize:vertical">${esc(tplVal)}</textarea>
+                  </div>
+                  <div class="row-between">
+                    <button class="btn sm muted" onclick="resetOnboardingGuideFromSystem()">恢复当前端默认</button>
+                    <button class="btn sm primary" onclick="saveOnboardingGuideFromSystem()">保存模板</button>
+                  </div>
+                </div>`;
+            })()}
+          </div>
+
+          <!-- Runtime Guardrails Readout -->
+          <div class="card grid-4" style="font-size:12px">
+            <div><div style="color:var(--muted)">研报引擎</div><div style="font-weight:700;margin-top:4px">${cfg.report_mode === "legacy" ? "经典两段式" : "多步 AI 精读引擎"}</div></div>
+            <div><div style="color:var(--muted)">步数 / 联网上限</div><div class="tabular" style="font-weight:700;margin-top:4px">${Number(cfg.agent_max_steps || 6)} 步 / ${Number(cfg.agent_max_web_searches ?? 2)} 次</div></div>
+            <div><div style="color:var(--muted)">主力模型 / 绘图</div><div style="font-weight:700;margin-top:4px">${esc(cfg.llm_deep_model || "deepseek-flash")} · 矢量高清</div></div>
+            <div><div style="color:var(--muted)">余额预警阈值</div><div class="tabular" style="font-weight:700;margin-top:4px;color:var(--accent)">¥${Number(cfg.low_balance_threshold_cny ?? 20).toFixed(2)} CNY</div></div>
+          </div>
+        </div>`;
+    }
+
+    function renderWorkspace() {
+      const ws = document.getElementById("mainWorkspace");
+      if (state.nav === "tasks") ws.innerHTML = renderTasksView();
+      else if (state.nav === "usage") ws.innerHTML = renderUsageView();
+      else if (state.nav === "members") ws.innerHTML = renderMembersView();
+      else ws.innerHTML = renderSystemView();
+    }
+
+    // =========================================================================
+    // DRAWERS & MODALS (Agent Trace, Member Setup, Add Member, Bilibili QR)
+    // =========================================================================
+    function closeOverlay() {
+      if (state.qrTimer) { clearInterval(state.qrTimer); state.qrTimer = null; }
+      document.getElementById("overlayRoot").innerHTML = "";
+    }
+    window.closeOverlay = closeOverlay;
+
+    window.openTraceDrawer = async (taskId) => {
+      document.getElementById("overlayRoot").innerHTML = `
+        <div class="overlay" onclick="if(event.target===this)closeOverlay()">
+          <div class="drawer">
+            <div class="row-between" style="padding-bottom:12px;border-bottom:1px solid var(--border)">
+              <strong style="font-size:14px">正在读取执行轨迹…</strong>
+              <button class="btn sm" onclick="closeOverlay()">${ic("close", 14)}</button>
+            </div>
+          </div>
+        </div>`;
+      try {
+        const data = await api(`/api/admin/tasks/${encodeURIComponent(taskId)}/trace`);
+        const t = data.task || {};
+        const events = data.events || [];
+        document.getElementById("overlayRoot").innerHTML = `
+          <div class="overlay" onclick="if(event.target===this)closeOverlay()">
+            <div class="drawer stack" style="gap:16px">
+              <div class="row-between" style="align-items:flex-start;padding-bottom:12px;border-bottom:1px solid var(--border)">
+                <div style="min-width:0;flex:1">
+                  <div class="row mono" style="font-size:11px;font-weight:700;color:var(--accent);gap:5px">
+                    ${ic("trace", 13)}<span>AGENT TRACE / ${esc(t.canonical_id || t.id)}</span>
+                  </div>
+                  <div style="font-size:14px;font-weight:700;margin-top:4px;line-height:1.4">${esc(t.title)}</div>
+                  <div class="row" style="margin-top:6px;font-size:11.5px;color:var(--muted)">
+                    <span>成员：${esc(t.member_name || "-")}</span>
+                    <span>费用：${t.cache_hit ? "¥0.00 (缓存)" : fmtY(t.cost_cny)}</span>
+                  </div>
+                </div>
+                <button class="btn sm" onclick="closeOverlay()" aria-label="关闭">${ic("close", 14)}</button>
+              </div>
+
+              ${events.length === 0 ? `<div style="font-size:12.5px;color:var(--muted);padding:16px 0">该任务暂无详细轨迹记录</div>` : `
+                <div class="trace-rail">
+                  ${events.map((ev, i) => `
+                    <div class="trace-node">
+                      <div class="row-between mono" style="font-size:11px;margin-bottom:4px">
+                        <span style="font-weight:700;color:var(--accent)">${String(i + 1).padStart(2, "0")} ${esc(ev.step)}</span>
+                        <span style="color:var(--muted)">${esc(ev.time)}${ev.duration ? " / " + esc(ev.duration) : ""}</span>
+                      </div>
+                      <div style="line-height:1.55;color:var(--ink-2);word-break:break-word">${esc(ev.detail)}</div>
+                    </div>`).join("")}
+                </div>`}
+            </div>
+          </div>`;
+      } catch (e) {
+        toast(e.message);
+        closeOverlay();
+      }
+    };
+
+    window.applyMemberPreset = (credits, daily, allowForce) => {
+      const cEl = document.getElementById("newMemberCredits");
+      const dEl = document.getElementById("newMemberDaily");
+      const fEl = document.getElementById("newMemberForce");
+      if (cEl) cEl.value = String(credits);
+      if (dEl) dEl.value = String(daily);
+      if (fEl) fEl.checked = !!allowForce;
+    };
+
+    window.openAddMemberModal = () => {
+      document.getElementById("overlayRoot").innerHTML = `
+        <div class="overlay center" onclick="if(event.target===this)closeOverlay()">
+          <div class="modal-box stack" style="gap:14px;max-width:480px">
+            <div class="row-between">
+              <strong style="font-size:15px">签发成员名片与点数</strong>
+              <button class="btn sm" onclick="closeOverlay()">${ic("close", 14)}</button>
+            </div>
+            <form id="addMemberForm" class="stack" style="gap:11px">
+              <div class="grid-2" style="gap:10px">
+                <div>
+                  <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">成员昵称</label>
+                  <input id="newMemberName" class="field" placeholder="例如：xy_001 / 朋友名" required />
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">渠道 / 订单备注（可选）</label>
+                  <input id="newMemberNote" class="field" placeholder="例如：闲鱼-体验包" />
+                </div>
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">接收研报邮箱</label>
+                <input id="newMemberEmail" class="field" type="email" placeholder="例如：member@qq.com" required />
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:5px">快捷档位预设</label>
+                <div class="row" style="gap:6px;flex-wrap:wrap">
+                  <button type="button" class="btn sm" onclick="applyMemberPreset(5, 5, false)">体验 5 次</button>
+                  <button type="button" class="btn sm" onclick="applyMemberPreset(20, 5, false)">标准 20 次</button>
+                  <button type="button" class="btn sm" onclick="applyMemberPreset(70, 8, false)">重度 70 次</button>
+                  <button type="button" class="btn sm soft" onclick="applyMemberPreset(-1, 0, true)">无限次 (-1)</button>
+                </div>
+              </div>
+              <div class="grid-2" style="gap:10px">
+                <div>
+                  <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">初始点数（-1 为无限）</label>
+                  <input id="newMemberCredits" class="field tabular" type="number" min="-1" value="5" required />
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">每日上限（0 为不限）</label>
+                  <input id="newMemberDaily" class="field tabular" type="number" min="0" value="5" required />
+                </div>
+              </div>
+              <label class="row" style="font-size:12px;color:var(--muted);gap:7px;cursor:pointer">
+                <input id="newMemberForce" type="checkbox" />
+                <span>允许跳过 7 天缓存强制重跑（仅建议自用或管理员开启）</span>
+              </label>
+              <div class="row" style="justify-content:flex-end;margin-top:4px">
+                <button type="button" class="btn" onclick="closeOverlay()">取消</button>
+                <button type="submit" class="btn primary">创建并生成配置</button>
+              </div>
+            </form>
+          </div>
+        </div>`;
+      document.getElementById("addMemberForm").onsubmit = async (ev) => {
+        ev.preventDefault();
+        try {
+          const name = document.getElementById("newMemberName").value.trim();
+          const email = document.getElementById("newMemberEmail").value.trim();
+          const note = document.getElementById("newMemberNote").value.trim();
+          const credits_remaining = parseInt(document.getElementById("newMemberCredits").value, 10);
+          const daily_limit = parseInt(document.getElementById("newMemberDaily").value, 10);
+          const allow_force_refresh = !!document.getElementById("newMemberForce").checked;
+          const res = await api("/api/admin/members", {
+            method: "POST",
+            body: JSON.stringify({ name, email, note, credits_remaining, daily_limit, allow_force_refresh }),
+          });
+          await loadMembers();
+          renderSetupModalContent(res.setup);
+          toast(`已签发成员「${name}」`);
+        } catch (e) { toast(e.message); }
+      };
+    };
+
+    window.openEditMemberModal = (memberId) => {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      document.getElementById("overlayRoot").innerHTML = `
+        <div class="overlay center" onclick="if(event.target===this)closeOverlay()">
+          <div class="modal-box stack" style="gap:14px;max-width:440px">
+            <div class="row-between">
+              <strong style="font-size:15px">调整配额与资料 · ${esc(m.name)}</strong>
+              <button class="btn sm" onclick="closeOverlay()">${ic("close", 14)}</button>
+            </div>
+            <form id="editMemberForm" class="stack" style="gap:11px">
+              <div>
+                <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">收件邮箱</label>
+                <input id="editMemberEmail" class="field" type="email" value="${esc(m.email)}" required />
+              </div>
+              <div class="grid-2" style="gap:10px">
+                <div>
+                  <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">剩余点数（-1=无限）</label>
+                  <input id="editMemberCredits" class="field tabular" type="number" min="-1" value="${Number(m.credits_remaining)}" required />
+                </div>
+                <div>
+                  <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">每日上限（0=不限）</label>
+                  <input id="editMemberDaily" class="field tabular" type="number" min="0" value="${Number(m.daily_limit || 0)}" required />
+                </div>
+              </div>
+              <div>
+                <label style="display:block;font-size:12px;color:var(--muted);margin-bottom:4px">渠道 / 订单备注</label>
+                <input id="editMemberNote" class="field" value="${esc(m.note || "")}" />
+              </div>
+              <label class="row" style="font-size:12px;color:var(--muted);gap:7px;cursor:pointer">
+                <input id="editMemberForce" type="checkbox" ${m.allow_force_refresh ? "checked" : ""} />
+                <span>允许跳过 7 天缓存强制重跑</span>
+              </label>
+              <div class="row" style="justify-content:flex-end;margin-top:4px">
+                <button type="button" class="btn" onclick="closeOverlay()">取消</button>
+                <button type="submit" class="btn primary">保存修改</button>
+              </div>
+            </form>
+          </div>
+        </div>`;
+      document.getElementById("editMemberForm").onsubmit = async (ev) => {
+        ev.preventDefault();
+        try {
+          await api(`/api/admin/members/${memberId}`, {
+            method: "PATCH",
+            body: JSON.stringify({
+              email: document.getElementById("editMemberEmail").value.trim(),
+              credits_remaining: parseInt(document.getElementById("editMemberCredits").value, 10),
+              daily_limit: parseInt(document.getElementById("editMemberDaily").value, 10),
+              note: document.getElementById("editMemberNote").value.trim(),
+              allow_force_refresh: !!document.getElementById("editMemberForce").checked,
+            }),
+          });
+          closeOverlay();
+          await loadMembers();
+          toast(`已更新「${m.name}」的配额与资料`);
+        } catch (e) { toast(e.message); }
+      };
+    };
+
+    window.quickTopUp = async (memberId, delta, name) => {
+      try {
+        const res = await api(`/api/admin/members/${memberId}/credits`, {
+          method: "POST",
+          body: JSON.stringify({ delta }),
+        });
+        await loadMembers();
+        toast(`已为「${name}」充值 +${delta} 点（现余 ${res.member.credits_remaining} 次）`);
+      } catch (e) { toast(e.message); }
+    };
+
+    window.openSetupModal = async (memberId) => {
+      try {
+        const setup = await api(`/api/admin/members/${memberId}/setup`);
+        renderSetupModalContent(setup);
+      } catch (e) { toast(e.message); }
+    };
+
+    function renderSetupModalContent(setup, editMode = false) {
+      window._lastSetup = setup;
+      const tab = ["web", "ios", "android"].includes(state.setupTab) ? state.setupTab : "web";
+      const isWeb = tab === "web";
+      const isAnd = tab === "android";
+      const activeText = isWeb ? (setup.web_guide_text || "") : (isAnd ? (setup.android_guide_text || "") : (setup.ios_guide_text || ""));
+      const activeUrl = isAnd ? (setup.android_apk_url || "") : (setup.ios_shortcut_url || "");
+      const activeTpl = isWeb ? (setup.web_guide_template || "") : (isAnd ? (setup.android_guide_template || "") : (setup.ios_guide_template || ""));
+      const activeLabel = isWeb
+        ? "纯网页直用转发文案（免安装，含专属直链）"
+        : (isAnd ? "Android 伴侣端转发文案（含 Token）" : "iPhone 快捷指令转发文案（含 Token）");
+
+      document.getElementById("overlayRoot").innerHTML = `
+        <div class="overlay center" onclick="if(event.target===this)closeOverlay()">
+          <div class="modal-box stack" style="gap:15px;max-width:600px">
+            <div class="row-between">
+              <div>
+                <strong style="font-size:15px">${esc(setup.member_name)} · 成员配置指引</strong>
+                <div style="font-size:12px;color:var(--muted)">收件邮箱：${esc(setup.member_email)}</div>
+              </div>
+              <button class="btn sm" onclick="closeOverlay()">${ic("close", 14)}</button>
+            </div>
+
+            <!-- LAYER 1: One-Click Forward Guide (Auto-filled Member Token / Bind URL) -->
+            <div class="stack" style="gap:8px">
+              <div class="row-between" style="flex-wrap:wrap;gap:6px">
+                <div class="seg">
+                  <button class="seg-btn ${isWeb ? "active" : ""}" onclick="setSetupTab('web')">纯网页直用</button>
+                  <button class="seg-btn ${tab === "ios" ? "active" : ""}" onclick="setSetupTab('ios')">iPhone 快捷指令</button>
+                  <button class="seg-btn ${isAnd ? "active" : ""}" onclick="setSetupTab('android')">Android 伴侣 APK</button>
+                </div>
+                <div class="row" style="gap:6px">
+                  <button class="btn sm muted" onclick="toggleSetupGuideEdit(${!editMode})">${editMode ? "取消编辑" : "编辑模板"}</button>
+                  ${!editMode ? `<button class="btn sm primary" onclick="copyActiveGuide()">${ic("copy", 12)}<span>一键复制整段文案</span></button>` : ""}
+                </div>
+              </div>
+
+              ${editMode ? `
+                <div class="stack" style="gap:8px;padding:11px;border-radius:11px;background:var(--surface-2);border:1px solid var(--border)">
+                  ${!isWeb ? `
+                  <div>
+                    <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px">
+                      ${isAnd ? "Android APK 下载直链（对应 {apk_url}）" : "iCloud 快捷指令链接（对应 {shortcut_url}）"}
+                    </label>
+                    <input id="modalGuideUrl" class="field mono" style="font-size:12px" value="${esc(activeUrl)}" />
+                  </div>` : ""}
+                  <div>
+                    <label style="display:block;font-size:11px;color:var(--muted);margin-bottom:4px">
+                      转发文案模板（保留 ${isWeb ? "{bind_url}" : (isAnd ? "{apk_url} 与 {token}" : "{shortcut_url} 与 {token}")} 占位符）
+                    </label>
+                    <textarea id="modalGuideTpl" class="field" rows="8" style="font-size:12px;line-height:1.5;resize:vertical">${esc(activeTpl)}</textarea>
+                  </div>
+                  <div class="row-between">
+                    <button class="btn sm muted" onclick="saveOnboardingGuideFromModal(true)">恢复当前端默认</button>
+                    <button class="btn sm primary" onclick="saveOnboardingGuideFromModal(false)">保存并即时刷新</button>
+                  </div>
+                </div>
+              ` : `
+                <div class="code-box" style="white-space:pre-wrap;line-height:1.55;max-height:220px;overflow-y:auto;font-family:inherit">${esc(activeText)}</div>
+              `}
+            </div>
+
+            <!-- LAYER 2: Standalone Atomic Credentials (Device Switch / Reset / Self-Use) -->
+            <div class="stack" style="gap:8px;padding-top:12px;border-top:1px solid var(--border)">
+              <div style="font-size:11.5px;font-weight:700;color:var(--muted)">单独复制凭证（换机 / 重置 Token / 网页直链）</div>
+
+              <div class="row-between" style="gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)">
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:11px;color:var(--muted)">成员专属 Token（Android / iOS 通用）</div>
+                  <div class="mono" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(setup.token)}</div>
+                </div>
+                <button class="btn sm soft" onclick="copyText(window._lastSetup.token, '成员 Token')">${ic("copy", 12)}<span>复制</span></button>
+              </div>
+
+              <div class="row-between" style="gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)">
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:11px;color:var(--muted)">专属免安装网页直链（手机 / 电脑浏览器通用）</div>
+                  <div class="mono" style="font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(setup.pwa_bind_url)}</div>
+                </div>
+                <button class="btn sm" onclick="copyText(window._lastSetup.pwa_bind_url, '网页直链')">${ic("copy", 12)}<span>复制</span></button>
+              </div>
+
+              <div class="row-between" style="gap:8px;padding:7px 10px;border-radius:10px;background:var(--surface-2);border:1px solid var(--border)">
+                <div style="min-width:0;flex:1">
+                  <div style="font-size:11px;color:var(--muted)">Android APK 下载地址（660KB 开源进阶版）</div>
+                  <div class="mono" style="font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(setup.android_apk_url)}</div>
+                </div>
+                <div class="row" style="gap:5px;flex-shrink:0">
+                  <button class="btn sm" onclick="copyText(window._lastSetup.android_apk_url, 'APK 下载链接')">${ic("copy", 12)}<span>复制</span></button>
+                  <a class="btn sm" href="${esc(setup.android_apk_url)}" target="_blank">${ic("download", 12)}<span>下载</span></a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>`;
+      window._activeGuideMeta = { text: activeText, label: activeLabel };
+    }
+
+    window.setSetupTab = (tab) => {
+      state.setupTab = tab;
+      localStorage.setItem("bilidrop_setup_tab", tab);
+      if (window._lastSetup) renderSetupModalContent(window._lastSetup, false);
+    };
+
+    window.copyActiveGuide = () => {
+      if (window._activeGuideMeta) copyText(window._activeGuideMeta.text, window._activeGuideMeta.label);
+    };
+
+    window.toggleSetupGuideEdit = (editMode) => {
+      if (window._lastSetup) renderSetupModalContent(window._lastSetup, editMode);
+    };
+
+    function applyGuidesToSetupObj(setup, saved) {
+      setup.web_guide_template = saved.web_template;
+      setup.ios_shortcut_url = saved.ios_shortcut_url;
+      setup.ios_guide_template = saved.ios_template;
+      setup.android_apk_url = saved.android_apk_url;
+      setup.android_guide_template = saved.android_template;
+      const render = (tpl) => (tpl || "")
+        .replaceAll("{shortcut_url}", saved.ios_shortcut_url || "")
+        .replaceAll("{apk_url}", saved.android_apk_url || "")
+        .replaceAll("{bind_url}", setup.pwa_bind_url || "")
+        .replaceAll("{token}", setup.token || "")
+        .replaceAll("{member_name}", setup.member_name || "")
+        .replaceAll("{member_email}", setup.member_email || "");
+      setup.web_guide_text = render(saved.web_template);
+      setup.ios_guide_text = render(saved.ios_template);
+      setup.android_guide_text = render(saved.android_template);
+    }
+
+    window.saveOnboardingGuideFromModal = async (resetDefault) => {
+      const tab = ["web", "ios", "android"].includes(state.setupTab) ? state.setupTab : "web";
+      try {
+        let body;
+        if (resetDefault) {
+          body = { platform: tab, reset_default: true };
+        } else if (tab === "web") {
+          body = { platform: "web", web_template: document.getElementById("modalGuideTpl").value.trim() };
+        } else if (tab === "android") {
+          body = {
+            platform: "android",
+            android_apk_url: document.getElementById("modalGuideUrl").value.trim(),
+            android_template: document.getElementById("modalGuideTpl").value.trim(),
+          };
+        } else {
+          body = {
+            platform: "ios",
+            ios_shortcut_url: document.getElementById("modalGuideUrl").value.trim(),
+            ios_template: document.getElementById("modalGuideTpl").value.trim(),
+          };
+        }
+        const saved = await api("/api/admin/onboarding-guides", { method: "PUT", body: JSON.stringify(body) });
+        state.guides = saved;
+        if (window._lastSetup) {
+          applyGuidesToSetupObj(window._lastSetup, saved);
+          renderSetupModalContent(window._lastSetup, false);
+        }
+        toast(resetDefault ? "已恢复当前端默认模板" : "转发模板已保存生效");
+      } catch (e) { toast(e.message); }
+    };
+
+    window.startBiliQR = async () => {
+      try {
+        const res = await api("/api/admin/bili/qr/start", { method: "POST" });
+        document.getElementById("overlayRoot").innerHTML = `
+          <div class="overlay center" onclick="if(event.target===this)closeOverlay()">
+            <div class="modal-box stack" style="max-width:360px;align-items:center;text-align:center;gap:14px">
+              <div class="row-between" style="width:100%">
+                <strong style="font-size:15px">B 站 App 扫码登录</strong>
+                <button class="btn sm" onclick="closeOverlay()">${ic("close", 14)}</button>
+              </div>
+              <img src="${res.qr_png_data_uri}" alt="B站登录二维码" style="width:210px;height:210px;border-radius:14px;border:1px solid var(--border);background:#fff;padding:8px" />
+              <div id="qrPollText" style="font-size:12.5px;color:var(--muted)">请使用手机哔哩哔哩 App 扫一扫确认登录…</div>
+            </div>
+          </div>`;
+        if (state.qrTimer) clearInterval(state.qrTimer);
+        state.qrTimer = setInterval(async () => {
+          try {
+            const p = await api(`/api/admin/bili/qr/poll?token=${encodeURIComponent(res.token)}`);
+            const el = document.getElementById("qrPollText");
+            if (el) el.textContent = p.message || p.status;
+            if (p.status === "confirmed") {
+              closeOverlay();
+              toast("B 站登录成功！");
+              await loadBiliStatus();
+            } else if (p.status === "expired") {
+              clearInterval(state.qrTimer); state.qrTimer = null;
+            }
+          } catch (_) {}
+        }, 2000);
+      } catch (e) { toast(e.message); }
+    };
+
+    // =========================================================================
+    // DATA LOADERS & ACTIONS
+    // =========================================================================
+    async function loadTasks(forceRender = false) {
+      const data = await api("/api/admin/tasks?limit=80");
+      const list = data.tasks || [];
+      const sig = JSON.stringify(list.map(t => [t.id, t.status, t.progress_pct, t.eta_seconds, t.cost_cny, t.error_message, t.cache_id]));
+      state.tasks = list;
+      if (forceRender || sig !== state.lastTasksSig) {
+        state.lastTasksSig = sig;
+        renderChrome();
+        if (state.nav === "tasks") renderWorkspace();
+      }
+    }
+
+    async function loadMembers() {
+      const data = await api("/api/admin/members");
+      state.members = data.members || [];
+      if (state.nav === "members" || state.nav === "tasks" || state.nav === "usage") renderWorkspace();
+    }
+
+    async function loadAnalytics(refreshBalance = false) {
+      const qs = new URLSearchParams({
+        days: String(state.usageDays),
+        category: state.usageCategory,
+        refresh_balance: refreshBalance ? "true" : "false",
+        ...(state.usageMember ? { member_id: String(state.usageMember) } : {}),
+      }).toString();
+      state.analytics = await api(`/api/admin/analytics?${qs}`);
+      renderChrome();
+      if (state.nav === "usage") renderWorkspace();
+      if (refreshBalance) toast("已实时刷新 DeepSeek 余额");
+    }
+
+    async function loadStats(refreshBalance = false) {
+      state.stats = await api(`/api/admin/stats?days=30&refresh_balance=${refreshBalance ? "true" : "false"}`);
+      renderChrome();
+      if (state.nav === "system") renderWorkspace();
+    }
+
+    async function loadBiliStatus() {
+      state.biliStatus = await api("/api/admin/bili/status");
+      if (state.nav === "system") renderWorkspace();
+    }
+
+    async function loadCacheStatus() {
+      state.cacheStatus = await api("/api/admin/cache/status");
+      if (state.nav === "system") renderWorkspace();
+    }
+
+    async function loadOnboardingGuides() {
+      state.guides = await api("/api/admin/onboarding-guides");
+      if (state.nav === "system") renderWorkspace();
+    }
+
+    async function loadMaintenance() {
+      state.maintenance = await api("/api/admin/maintenance");
+      if (state.nav === "system") renderWorkspace();
+    }
+
+    window.toggleMaintenanceMode = async (enabled) => {
+      try {
+        const msgEl = document.getElementById("maintMsgInput");
+        const message = msgEl ? msgEl.value.trim() : (state.maintenance && state.maintenance.message) || "";
+        state.maintenance = await api("/api/admin/maintenance", {
+          method: "PUT",
+          body: JSON.stringify({ enabled: !!enabled, message }),
+        });
+        toast(enabled ? "已开启全局维护模式（暂停新投递）" : "已关闭维护模式，恢复正常投递");
+        renderWorkspace();
+      } catch (e) { toast(e.message); }
+    };
+
+    window.saveMaintenanceMessage = async () => {
+      try {
+        const msgEl = document.getElementById("maintMsgInput");
+        const message = msgEl ? msgEl.value.trim() : "";
+        state.maintenance = await api("/api/admin/maintenance", {
+          method: "PUT",
+          body: JSON.stringify({ enabled: !!(state.maintenance && state.maintenance.enabled), message }),
+        });
+        toast("维护提示文案已保存");
+        renderWorkspace();
+      } catch (e) { toast(e.message); }
+    };
+
+    window.setSysGuideTab = (tab) => {
+      state.sysGuideTab = tab;
+      renderWorkspace();
+    };
+
+    window.saveOnboardingGuideFromSystem = async () => {
+      const tab = ["web", "ios", "android"].includes(state.sysGuideTab) ? state.sysGuideTab : "web";
+      try {
+        const urlEl = document.getElementById("sysGuideUrl");
+        const url = urlEl ? urlEl.value.trim() : "";
+        const tpl = document.getElementById("sysGuideTpl").value.trim();
+        let body;
+        if (tab === "web") body = { platform: "web", web_template: tpl };
+        else if (tab === "android") body = { platform: "android", android_apk_url: url, android_template: tpl };
+        else body = { platform: "ios", ios_shortcut_url: url, ios_template: tpl };
+        state.guides = await api("/api/admin/onboarding-guides", { method: "PUT", body: JSON.stringify(body) });
+        const label = tab === "web" ? "纯网页直用" : (tab === "android" ? "Android" : "iOS");
+        toast(`${label} 转发模板已保存，立即生效`);
+        renderWorkspace();
+      } catch (e) { toast(e.message); }
+    };
+
+    window.resetOnboardingGuideFromSystem = async () => {
+      const tab = ["web", "ios", "android"].includes(state.sysGuideTab) ? state.sysGuideTab : "web";
+      try {
+        state.guides = await api("/api/admin/onboarding-guides", {
+          method: "PUT",
+          body: JSON.stringify({ platform: tab, reset_default: true }),
+        });
+        const label = tab === "web" ? "纯网页直用" : (tab === "android" ? "Android" : "iOS");
+        toast(`已恢复 ${label} 默认模板`);
+        renderWorkspace();
+      } catch (e) { toast(e.message); }
+    };
+
+    window.setTaskStatus = (v) => { state.taskStatus = v; renderWorkspace(); };
+    window.setTaskMember = (v) => { state.taskMember = v; renderWorkspace(); };
+    window.setTaskSearch = (v) => { state.taskSearch = v; renderWorkspace(); };
+    window.setUsageDays = async (d) => { state.usageDays = d; await loadAnalytics(false); };
+    window.setUsageMember = async (m) => { state.usageMember = m; await loadAnalytics(false); };
+    window.setUsageCategory = async (c) => { state.usageCategory = c; await loadAnalytics(false); };
+    window.setStackDim = (d) => { state.stackDim = d; renderWorkspace(); };
+
+    window.retryTask = async (id, forceRefresh) => {
+      try {
+        await api(`/api/admin/tasks/${encodeURIComponent(id)}/retry`, {
+          method: "POST", body: JSON.stringify({ force_refresh: !!forceRefresh }),
+        });
+        toast("已重新加入任务队列");
+        await loadTasks(true);
+      } catch (e) { toast(e.message); }
+    };
+
+    window.toggleMember = async (id, enabled) => {
+      try {
+        await api(`/api/admin/members/${id}`, { method: "PATCH", body: JSON.stringify({ enabled }) });
+        toast(enabled ? "已启用成员" : "已停用成员");
+        await loadMembers();
+      } catch (e) { toast(e.message); }
+    };
+
+    window.resetToken = async (id, name) => {
+      if (!confirm(`确定重置「${name}」的 Token？旧配置将立刻失效。`)) return;
+      try {
+        const res = await api(`/api/admin/members/${id}/reset-token`, { method: "POST" });
+        await loadMembers();
+        renderSetupModalContent(res.setup);
+        toast("Token 已重置");
+      } catch (e) { toast(e.message); }
+    };
+
+    window.deleteMember = async (id, name) => {
+      if (!confirm(`确定删除成员「${name}」及其任务历史？`)) return;
+      try {
+        await api(`/api/admin/members/${id}`, { method: "DELETE" });
+        toast("成员已删除");
+        await loadMembers();
+      } catch (e) { toast(e.message); }
+    };
+
+    window.refreshBiliCookie = async () => {
+      try {
+        const r = await api("/api/admin/bili/refresh", { method: "POST" });
+        toast(r.message || "已完成 Cookie 续期检查");
+        await loadBiliStatus();
+      } catch (e) { toast(e.message); }
+    };
+
+    window.logoutBili = async () => {
+      if (!confirm("确定退出当前 B 站共享登录态？")) return;
+      try {
+        await api("/api/admin/bili/logout", { method: "POST" });
+        toast("已退出 B 站共享账号");
+        await loadBiliStatus();
+      } catch (e) { toast(e.message); }
+    };
+
+    window.cleanCache = async (mode) => {
+      if (mode === "all" && !confirm("确定清空全部本地缓存？清空后 7 天内重复视频将重新生成。")) return;
+      try {
+        const res = await api("/api/admin/cache/clean", { method: "POST", body: JSON.stringify({ mode }) });
+        state.cacheStatus = res.cache;
+        state.cacheMsg = mode === "all"
+          ? `已清空全部缓存，释放 ${Number(res.freed_mb || 0).toFixed(2)} MB 空间`
+          : `已清理过期缓存（${res.removed_rows} 条记录 / ${res.removed_dirs} 目录），释放 ${Number(res.freed_mb || 0).toFixed(2)} MB`;
+        toast(state.cacheMsg);
+        renderWorkspace();
+      } catch (e) { toast(e.message); }
+    };
+
+    window.logout = async () => {
+      await fetch("/api/admin/logout", { method: "POST", credentials: "same-origin" }).catch(() => {});
+      showLogin();
+    };
+
+    // =========================================================================
+    // BOOTSTRAP
+    // =========================================================================
+    function showLogin() {
+      if (state.pollTimer) { clearInterval(state.pollTimer); state.pollTimer = null; }
+      document.getElementById("consoleView").classList.add("hidden");
+      document.getElementById("loginView").classList.remove("hidden");
+    }
+
+    async function showConsole() {
+      document.getElementById("loginView").classList.add("hidden");
+      document.getElementById("consoleView").classList.remove("hidden");
+      renderChrome();
+      await Promise.all([loadTasks(true), loadMembers(), loadAnalytics(false), loadStats(false), loadMaintenance()]);
+      renderChrome();
+      renderWorkspace();
+      if (state.pollTimer) clearInterval(state.pollTimer);
+      state.pollTimer = setInterval(() => {
+        if (document.visibilityState === "visible" && state.nav === "tasks") {
+          loadTasks(false).catch(() => {});
+        }
+      }, 5000);
+    }
+
+    document.getElementById("loginBrandMark").innerHTML = ic("brand", 18);
+    document.getElementById("sideBrandMark").innerHTML = ic("brand", 18);
+    document.getElementById("mobileBrandMark").innerHTML = ic("brand", 15);
+    document.getElementById("logoutBtnDesktop").innerHTML = ic("logout", 13);
+    document.getElementById("logoutBtnMobile").innerHTML = ic("logout", 14);
+    applyTheme();
+
+    document.getElementById("loginForm").onsubmit = async (ev) => {
+      ev.preventDefault();
+      const errEl = document.getElementById("loginErr");
+      errEl.classList.add("hidden");
+      try {
+        await fetch("/api/admin/login", {
+          method: "POST", credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ password: document.getElementById("loginPwd").value }),
+        }).then(async r => {
+          const d = await r.json().catch(() => ({}));
+          if (!r.ok) throw new Error(d.detail || "登录失败");
+        });
+        document.getElementById("loginPwd").value = "";
+        await showConsole();
+      } catch (e) {
+        errEl.textContent = e.message;
+        errEl.classList.remove("hidden");
+      }
+    };
+
+    (async () => {
+      try {
+        await api("/api/admin/me");
+        await showConsole();
+      } catch (_) {
+        showLogin();
+      }
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>BiliDrop 哔哩投递箱</title>
+  <link rel="manifest" href="/manifest.json" />
+  <link rel="icon" href="/static/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="/static/icon-512.png" />
+  <meta name="theme-color" content="#F5F1EA" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#141210" media="(prefers-color-scheme: dark)" />
+  <style>
+    :root {
+      --bg: #F5F1EA;
+      --bg-dot: rgba(28, 25, 23, 0.045);
+      --surface: #FFFEFC;
+      --surface-2: #F0EAE0;
+      --surface-3: #E6DED1;
+      --machine-bg: linear-gradient(180deg, #FDFBF7 0%, #F1EAE0 100%);
+      --machine-rim: rgba(255, 255, 255, 0.88);
+      --slot-bg: #262220;
+      --border: #E2DACD;
+      --border-strong: #CCC2B3;
+      --ink: #1C1917;
+      --ink-2: #44403C;
+      --muted: #78716C;
+      --accent: #CE566C;
+      --accent-deep: #A83E52;
+      --accent-soft: rgba(206, 86, 108, 0.10);
+      --accent-glow: rgba(206, 86, 108, 0.28);
+      --ok: #4A443D;
+      --ok-soft: #EDE7DD;
+      --err: #A63446;
+      --err-soft: rgba(166, 52, 70, 0.10);
+      --shadow-machine: inset 0 1px 0 var(--machine-rim), 0 4px 12px rgba(28, 25, 23, 0.06), 0 20px 44px -16px rgba(28, 25, 23, 0.14);
+      --shadow-receipt: 0 2px 6px rgba(28, 25, 23, 0.06), 0 16px 34px -14px rgba(28, 25, 23, 0.12);
+      --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    html[data-theme="dark"] {
+      --bg: #141210;
+      --bg-dot: rgba(243, 239, 232, 0.042);
+      --surface: #1D1A17;
+      --surface-2: #26221E;
+      --surface-3: #302B26;
+      --machine-bg: linear-gradient(180deg, #24201C 0%, #191613 100%);
+      --machine-rim: rgba(255, 248, 240, 0.08);
+      --slot-bg: #080706;
+      --border: #302A25;
+      --border-strong: #463E37;
+      --ink: #F3EFE8;
+      --ink-2: #D6CFC5;
+      --muted: #9C9288;
+      --accent: #E87A8F;
+      --accent-deep: #C4576C;
+      --accent-soft: rgba(232, 122, 143, 0.14);
+      --accent-glow: rgba(232, 122, 143, 0.26);
+      --ok: #CBC3B8;
+      --ok-soft: #2A2520;
+      --err: #E06C7D;
+      --err-soft: rgba(224, 108, 125, 0.14);
+      --shadow-machine: inset 0 1px 0 var(--machine-rim), 0 22px 48px rgba(0, 0, 0, 0.56);
+      --shadow-receipt: inset 0 1px 0 rgba(255, 248, 240, 0.05), 0 16px 36px rgba(0, 0, 0, 0.48);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: hidden;
+      background-color: var(--bg);
+      background-image: radial-gradient(var(--bg-dot) 1px, transparent 0);
+      background-size: 18px 18px;
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      transition: background-color 280ms ease, color 280ms ease;
+    }
+
+    .page {
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px calc(28px + env(safe-area-inset-bottom));
+    }
+
+    .stage {
+      width: 100%;
+      max-width: 472px;
+      min-width: 0;
+    }
+
+    /* Top Subtle Utility Strip */
+    .top-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding: 0 4px;
+    }
+    .brand-mini {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .brand-title {
+      font-size: 15px;
+      font-weight: 750;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .top-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .chip-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink-2);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      text-decoration: none;
+      transition: transform 200ms var(--ease-spring), border-color 180ms ease, background-color 180ms ease;
+    }
+    .chip-btn:hover { transform: translateY(-1px); border-color: var(--accent); }
+    .chip-btn:active { transform: translateY(1px) scale(0.96); }
+
+    /* Physical Polaroid Dispenser Shell */
+    .machine {
+      background: var(--machine-bg);
+      border: 1px solid var(--border-strong);
+      border-radius: 26px;
+      padding: 20px 20px 18px;
+      box-shadow: var(--shadow-machine);
+      position: relative;
+      z-index: 2;
+    }
+    .machine-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .lens-group {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+    .lens {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: var(--surface);
+    }
+    .lens-core {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      animation: breathe 2.4s ease-in-out infinite;
+    }
+    .model-code {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: var(--muted);
+      text-transform: uppercase;
+      white-space: nowrap;
+    }
+    .member-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      max-width: 64%;
+      padding: 4px 6px 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--ink-2);
+      min-width: 0;
+    }
+    .member-name {
+      font-weight: 650;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      min-width: 0;
+    }
+    .unbind-mini {
+      border: none;
+      background: var(--surface-2);
+      color: var(--muted);
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background-color 180ms ease, color 180ms ease;
+    }
+    .unbind-mini:hover { background: var(--accent-soft); color: var(--accent); }
+
+    /* Recessed Input Well */
+    .well {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 16px;
+      padding: 12px 14px 10px;
+      box-shadow: inset 0 2px 6px rgba(28, 25, 23, 0.05);
+      transition: border-color 220ms ease, box-shadow 220ms ease;
+    }
+    .well:focus-within {
+      border-color: var(--accent);
+      box-shadow: inset 0 2px 6px rgba(28, 25, 23, 0.04), 0 0 0 3px var(--accent-soft);
+    }
+    .well-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .detect-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      color: var(--muted);
+      transition: background-color 220ms ease, color 220ms ease;
+      white-space: nowrap;
+    }
+    .detect-pill.hit {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+    textarea, input[type="password"] {
+      width: 100%;
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom */
+      line-height: 1.55;
+      outline: none;
+      resize: none;
+      padding: 0;
+    }
+    textarea::placeholder, input::placeholder { color: var(--muted); opacity: 0.72; }
+    .well-foot {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      font-size: 11px;
+      color: var(--muted);
+    }
+    .clear-link {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+    .clear-link:hover { color: var(--accent); }
+
+    /* Bottom Control Deck + Tactile Wax Seal Shutter Button */
+    .deck {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      margin-top: 16px;
+    }
+    .deck-meta {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .dest-email {
+      font-size: 12px;
+      color: var(--muted);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .dest-email strong { color: var(--ink-2); font-weight: 650; }
+    .toggle-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: var(--ink-2);
+      cursor: pointer;
+      user-select: none;
+    }
+    .switch-box {
+      position: relative;
+      width: 34px;
+      height: 20px;
+      flex-shrink: 0;
+    }
+    .switch-box input {
+      opacity: 0;
+      width: 0;
+      height: 0;
+      position: absolute;
+    }
+    .switch-track {
+      position: absolute;
+      inset: 0;
+      border-radius: 999px;
+      background: var(--surface-3);
+      border: 1px solid var(--border-strong);
+      transition: background-color 220ms ease, border-color 220ms ease;
+    }
+    .switch-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: var(--surface);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.22);
+      transition: transform 260ms var(--ease-spring);
+    }
+    .switch-box input:checked ~ .switch-track {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+    .switch-box input:checked ~ .switch-thumb {
+      transform: translateX(14px);
+    }
+
+    /* Tactile Circular Wax Seal Shutter Button */
+    .shutter-btn {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: none;
+      background: radial-gradient(circle at 32% 26%, #EC7B91 0%, var(--accent) 52%, var(--accent-deep) 100%);
+      color: #FFFFFF;
+      box-shadow: 0 5px 0 var(--accent-deep), 0 12px 24px var(--accent-glow), inset 0 1px 1px rgba(255, 255, 255, 0.42);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      cursor: pointer;
+      flex-shrink: 0;
+      position: relative;
+      transition: transform 220ms var(--ease-spring), box-shadow 220ms var(--ease-expo), filter 200ms ease;
+    }
+    .shutter-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.03);
+    }
+    .shutter-btn:active:not(:disabled) {
+      transform: translateY(3px) scale(0.95);
+      box-shadow: 0 2px 0 var(--accent-deep), 0 4px 10px var(--accent-glow);
+    }
+    .shutter-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+      transform: translateY(2px);
+    }
+    .shutter-btn span {
+      font-size: 11px;
+      font-weight: 750;
+      letter-spacing: 0.03em;
+    }
+    .shutter-btn.busy::after {
+      content: "";
+      position: absolute;
+      inset: -5px;
+      border-radius: 50%;
+      border: 2px solid transparent;
+      border-top-color: var(--accent);
+      border-right-color: var(--accent);
+      animation: spin 1s linear infinite;
+    }
+
+    /* Full-width tactile primary button for bind screen */
+    .bind-btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 13px 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 3px 0 var(--accent-deep), 0 10px 22px var(--accent-glow);
+      transition: transform 220ms var(--ease-spring), box-shadow 220ms ease;
+    }
+    .bind-btn:hover:not(:disabled) { transform: translateY(-1px); }
+    .bind-btn:active:not(:disabled) { transform: translateY(2px) scale(0.985); }
+    .bind-btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* Physical Dark Ejection Slot */
+    .paper-slot {
+      margin: 18px 8px 0;
+      height: 13px;
+      border-radius: 999px;
+      background: var(--slot-bg);
+      box-shadow: inset 0 3px 6px rgba(0, 0, 0, 0.7), 0 1px 0 var(--machine-rim);
+    }
+
+    /* Ejected Polaroid Receipt Slip (ZERO Flicker In-Place Updates!) */
+    .receipt-chute {
+      padding: 0 16px;
+      margin-top: -6px;
+      overflow: hidden;
+      position: relative;
+      z-index: 1;
+    }
+    .receipt {
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      border-top: none;
+      border-radius: 0 0 18px 18px;
+      padding: 18px 16px 16px;
+      box-shadow: var(--shadow-receipt);
+      position: relative;
+    }
+    .receipt.eject-once {
+      animation: paperEject 680ms cubic-bezier(0.22, 1.16, 0.36, 1) both;
+    }
+    .receipt-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 12px;
+      margin-bottom: 12px;
+      border-bottom: 1px dashed var(--border-strong);
+    }
+    .receipt-id {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+    .receipt-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--ink);
+      margin-top: 3px;
+      line-height: 1.4;
+      overflow-wrap: anywhere;
+    }
+    .pct-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-variant-numeric: tabular-nums;
+      font-size: 13px;
+      font-weight: 750;
+      color: var(--accent);
+      background: var(--accent-soft);
+      padding: 3px 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }
+    .postal-stamp {
+      border: 2px solid var(--accent);
+      color: var(--accent);
+      border-radius: 8px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      flex-shrink: 0;
+      transform: rotate(-8deg);
+    }
+    .postal-stamp.ok { border-color: var(--ok); color: var(--ok); }
+    .postal-stamp.err { border-color: var(--err); color: var(--err); }
+    .postal-stamp.slam { animation: stampSlam 400ms var(--ease-spring) both; }
+
+    /* Living Progress Bar + Shimmer + ETA Strip */
+    .progress-track {
+      height: 7px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      position: relative;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 5%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent-deep), var(--accent));
+      position: relative;
+      overflow: hidden;
+      transition: width 540ms var(--ease-expo), background 300ms ease;
+    }
+    .progress-fill.done { background: var(--ok); }
+    .progress-fill.err { background: var(--err); }
+    .progress-fill.alive::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      width: 45%;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+      animation: shimmer 1.65s ease-in-out infinite;
+    }
+
+    .eta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 9px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }
+    .alive-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--ink);
+      font-weight: 650;
+      min-width: 0;
+    }
+    .pulse-ring {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+      position: relative;
+    }
+    .pulse-ring.active::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      border: 2px solid var(--accent);
+      animation: ping 1.6s cubic-bezier(0, 0, 0.2, 1) infinite;
+    }
+    .pulse-ring.ok { background: var(--ok); }
+    .pulse-ring.err { background: var(--err); }
+    .eta-clock {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* 4-Phase Stamp Timeline */
+    .phase-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+      margin-top: 12px;
+    }
+    .phase-item {
+      padding: 6px 4px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      border: 1px solid transparent;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+      transition: background-color 260ms ease, color 260ms ease, border-color 260ms ease;
+    }
+    .phase-item.active {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .phase-item.reached {
+      background: var(--ok-soft);
+      color: var(--ok);
+    }
+
+    .detail-note {
+      margin-top: 11px;
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: var(--surface-2);
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-2);
+      overflow-wrap: anywhere;
+    }
+    .detail-note.err {
+      background: var(--err-soft);
+      color: var(--err);
+    }
+
+    .reassure {
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .mini-retry {
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Inline Error Alert Banner (for validation errors before receipt ejects) */
+    .inline-alert {
+      margin-top: 12px;
+      padding: 10px 13px;
+      border-radius: 12px;
+      background: var(--err-soft);
+      border: 1px solid rgba(185, 28, 28, 0.25);
+      color: var(--err);
+      font-size: 13px;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
+    }
+
+    .foot-note {
+      margin-top: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .foot-note a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .hidden { display: none !important; }
+
+    @keyframes paperEject {
+      0% { transform: translateY(-96%); opacity: 0.25; }
+      72% { transform: translateY(4px); opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+    @keyframes stampSlam {
+      0% { transform: scale(2.1) rotate(-18deg); opacity: 0; }
+      70% { transform: scale(0.94) rotate(-7deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-8deg); opacity: 1; }
+    }
+    @keyframes shimmer {
+      0% { transform: translateX(-120%); }
+      100% { transform: translateX(260%); }
+    }
+    @keyframes ping {
+      0% { transform: scale(0.8); opacity: 0.85; }
+      100% { transform: scale(2.1); opacity: 0; }
+    }
+    @keyframes breathe {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.42; transform: scale(0.82); }
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    @media (max-width: 380px) {
+      .machine { padding: 16px 14px 14px; border-radius: 22px; }
+      .shutter-btn { width: 64px; height: 64px; }
+      .receipt-chute { padding: 0 10px; }
+      .phase-list { gap: 4px; }
+      .phase-item { font-size: 10px; padding: 5px 2px; }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="stage">
+    <!-- Top Utility Bar -->
+    <div class="top-strip">
+      <div class="brand-mini">
+        <svg width="26" height="26" viewBox="0 0 36 36" fill="none" aria-hidden="true" style="flex-shrink:0">
+          <rect x="3" y="6" width="30" height="22" rx="7" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.2"/>
+          <path d="M12 3.5L15.5 6.5M24 3.5L20.5 6.5" stroke="var(--accent)" stroke-width="2.2" stroke-linecap="round"/>
+          <rect x="8" y="11" width="20" height="9" rx="3" fill="var(--accent)" fill-opacity="0.14"/>
+          <path d="M10 26H26L23 32H13L10 26Z" fill="var(--surface)" stroke="var(--accent)" stroke-width="1.8" stroke-linejoin="round"/>
+          <circle cx="18" cy="28.5" r="2.6" fill="var(--accent)"/>
+        </svg>
+        <span class="brand-title">BiliDrop 哔哩投递箱</span>
+      </div>
+      <div class="top-actions">
+        <button id="themeBtn" type="button" class="chip-btn" aria-label="切换浅色或深色模式">浅纸</button>
+        <a id="topAdminLink" href="/admin" class="chip-btn hidden">后台</a>
+      </div>
+    </div>
+
+    <!-- Physical Polaroid Dispenser Body -->
+    <main class="machine">
+      <div class="machine-head">
+        <div class="lens-group">
+          <span class="lens" title="服务端在线"><span class="lens-core"></span></span>
+          <span class="model-code">BILIDROP · 投递箱</span>
+        </div>
+        <div id="memberPill" class="member-pill hidden">
+          <span id="memberLabel" class="member-name">已绑定</span>
+          <button id="unbindBtn" type="button" class="unbind-mini">切换</button>
+        </div>
+      </div>
+
+      <!-- First-time Member Token Binding View -->
+      <section id="bindBox" class="hidden">
+        <div class="well">
+          <div class="well-label">
+            <span>首次使用 · 绑定专属 Token</span>
+            <span class="detect-pill">自动保存本机</span>
+          </div>
+          <input id="tokenInput" type="password" placeholder="粘贴管理员发给你的 bd_ 开头 Token" autocomplete="off" />
+        </div>
+        <button id="saveTokenBtn" type="button" class="bind-btn">封缄绑定并验证邮箱</button>
+      </section>
+
+      <!-- Main Video Submission Dispenser View -->
+      <section id="submitBox" class="hidden">
+        <div class="well">
+          <div class="well-label">
+            <span>投入 B 站视频链接或分享文案</span>
+            <span id="detectPill" class="detect-pill">等待粘贴</span>
+          </div>
+          <textarea id="shareInput" rows="3" placeholder="例如：【视频标题】 https://b23.tv/xxxxxx 或 BV1..."></textarea>
+          <div class="well-foot">
+            <span>支持 b23.tv 短链 · 分 P · 手机原分享文案</span>
+            <button id="clearBtn" type="button" class="clear-link hidden">清空</button>
+          </div>
+        </div>
+
+        <div class="deck">
+          <div class="deck-meta">
+            <div class="dest-email">收件：<strong id="destEmail">-</strong></div>
+            <div id="quotaLine" style="font-size:11.5px;color:var(--muted);margin-top:3px">余量加载中…</div>
+            <label id="forceRefreshRow" class="toggle-row hidden">
+              <span class="switch-box">
+                <input id="forceRefresh" type="checkbox" />
+                <span class="switch-track"></span>
+                <span class="switch-thumb"></span>
+              </span>
+              <span>跳过 7 天缓存强制重跑</span>
+            </label>
+          </div>
+          <button id="submitBtn" type="button" class="shutter-btn" aria-label="粘贴或封缄投递研报">
+            <svg width="24" height="24" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M16 3C18.5 3 20 4.8 22.3 5.2C24.6 5.6 26.8 7 27.6 9.3C28.4 11.5 27.4 13.7 28 16C28.6 18.3 27.9 20.8 26.2 22.6C24.5 24.4 22 24.9 19.9 26.3C17.8 27.7 16 29 13.6 28.4C11.2 27.8 9.2 26.2 7.2 24.5C5.2 22.8 3.6 20.6 3.5 18C3.4 15.4 4.9 13.3 5.4 10.9C5.9 8.5 6.8 6 9 4.8C11.2 3.6 13.5 3 16 3Z" fill="rgba(255,255,255,0.22)"/>
+              <circle cx="16" cy="16" r="7.5" stroke="rgba(255,255,255,0.65)" stroke-width="1.4"/>
+              <path d="M12.5 13.5H19.5M12.5 16.5H19.5M14 19.5H18" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round"/>
+            </svg>
+            <span id="shutterText">粘贴投递</span>
+          </button>
+        </div>
+      </section>
+
+      <div id="inlineAlert" class="inline-alert hidden" role="alert"></div>
+
+      <!-- Physical Ejection Slot -->
+      <div class="paper-slot" aria-hidden="true"></div>
+    </main>
+
+    <!-- Ejected Live Polaroid Receipt Slip -->
+    <div id="receiptChute" class="receipt-chute hidden">
+      <section id="receiptCard" class="receipt">
+        <div class="receipt-top">
+          <div style="min-width:0">
+            <div id="rcId" class="receipt-id">RECEIPT · 显影回执</div>
+            <div id="rcTitle" class="receipt-title">正在解析视频信息…</div>
+          </div>
+          <span id="rcPct" class="pct-badge">5%</span>
+          <div id="rcStamp" class="postal-stamp hidden">✓ 已寄出</div>
+        </div>
+
+        <div class="progress-track">
+          <div id="rcBar" class="progress-fill alive"></div>
+        </div>
+
+        <div class="eta-row">
+          <div class="alive-indicator">
+            <span id="rcPulse" class="pulse-ring active"></span>
+            <span id="rcStage">已入队 · 即将开始</span>
+          </div>
+          <span id="rcClock" class="eta-clock">已耗时 00:00 · 预计约 2 分</span>
+        </div>
+
+        <div class="phase-list" id="rcPhases">
+          <div class="phase-item" data-phase="0">提取素材</div>
+          <div class="phase-item" data-phase="1">Agent 研报</div>
+          <div class="phase-item" data-phase="2">生成配图</div>
+          <div class="phase-item" data-phase="3">已送达</div>
+        </div>
+
+        <div id="rcDetail" class="detail-note">正在连接 BiliDrop 研报流水线…</div>
+
+        <div class="reassure">
+          <span id="rcHint">可随时切回 B 站继续刷视频，完成后自动发邮件</span>
+          <button id="rcRetryBtn" type="button" class="mini-retry hidden">再投一次</button>
+        </div>
+      </section>
+    </div>
+
+    <details id="upgradeDrawer" class="hidden" style="margin-top:12px;border:1px solid var(--border);border-radius:14px;padding:10px 14px;background:var(--surface);font-size:12px;color:var(--muted)">
+      <summary style="cursor:pointer;font-weight:600;color:var(--ink);list-style:none;display:flex;justify-content:space-between;align-items:center">
+        <span>想在 B 站内 1 秒直达，免复制粘贴？（可选进阶）</span>
+        <span style="font-size:11px;color:var(--accent)">展开</span>
+      </summary>
+      <div style="margin-top:10px;padding-top:10px;border-top:1px dashed var(--border);line-height:1.65;display:flex;flex-direction:column;gap:7px">
+        <div><strong style="color:var(--ink)">免安装提速（推荐）</strong>：点浏览器菜单「添加到主屏幕」，以后点桌面图标 → 直接点红钮即可一键读剪贴板投递。</div>
+        <div id="iosUpgradeRow" class="hidden"><strong style="color:var(--ink)">iPhone 快捷指令</strong>：<a id="iosUpgradeLink" href="#" target="_blank" style="color:var(--accent);text-decoration:underline">添加苹果官方快捷指令</a>，B 站点分享 1 秒直达。</div>
+        <div id="apkUpgradeRow"><strong style="color:var(--ink)">Android 开源轻应用（660KB）</strong>：<a id="apkUpgradeLink" href="/downloads/bilidrop.apk" style="color:var(--accent);text-decoration:underline">下载 BiliDrop.apk</a>，B 站点分享无跳屏弹出拍立得纸条。</div>
+      </div>
+    </details>
+
+    <footer class="foot-note">
+      B 站五维精读 · 3 分钟速览 + 超清矢量导图 + Markdown 笔记与速览图卡<br />
+      <span style="opacity:0.82">无需登录你的 B 站账号 · 仅投递公开视频链接至绑定邮箱</span>
+      <span id="footAdminWrap" class="hidden"><br /><a href="/admin">管理后台（仅限局域网）</a></span>
+    </footer>
+  </div>
+</div>
+
+<script>
+(function () {
+  const TOKEN_KEY = "bilidrop_member_token";
+  const THEME_KEY = "bilidrop_theme";
+  const ACTIVE_TASK_KEY = "bilidrop_active_task";
+
+  const bindBox = document.getElementById("bindBox");
+  const submitBox = document.getElementById("submitBox");
+  const tokenInput = document.getElementById("tokenInput");
+  const saveTokenBtn = document.getElementById("saveTokenBtn");
+  const memberPill = document.getElementById("memberPill");
+  const memberLabel = document.getElementById("memberLabel");
+  const destEmail = document.getElementById("destEmail");
+  const quotaLine = document.getElementById("quotaLine");
+  const forceRefreshRow = document.getElementById("forceRefreshRow");
+  const topAdminLink = document.getElementById("topAdminLink");
+  const footAdminWrap = document.getElementById("footAdminWrap");
+  const upgradeDrawer = document.getElementById("upgradeDrawer");
+  const iosUpgradeRow = document.getElementById("iosUpgradeRow");
+  const iosUpgradeLink = document.getElementById("iosUpgradeLink");
+  const apkUpgradeLink = document.getElementById("apkUpgradeLink");
+  const unbindBtn = document.getElementById("unbindBtn");
+  const shareInput = document.getElementById("shareInput");
+  const detectPill = document.getElementById("detectPill");
+  const clearBtn = document.getElementById("clearBtn");
+  const forceRefresh = document.getElementById("forceRefresh");
+  const submitBtn = document.getElementById("submitBtn");
+  const shutterText = document.getElementById("shutterText");
+  const inlineAlert = document.getElementById("inlineAlert");
+  const themeBtn = document.getElementById("themeBtn");
+
+  // Receipt DOM refs (updated strictly in-place — ZERO flicker!)
+  const receiptChute = document.getElementById("receiptChute");
+  const receiptCard = document.getElementById("receiptCard");
+  const rcId = document.getElementById("rcId");
+  const rcTitle = document.getElementById("rcTitle");
+  const rcPct = document.getElementById("rcPct");
+  const rcStamp = document.getElementById("rcStamp");
+  const rcBar = document.getElementById("rcBar");
+  const rcPulse = document.getElementById("rcPulse");
+  const rcStage = document.getElementById("rcStage");
+  const rcClock = document.getElementById("rcClock");
+  const rcDetail = document.getElementById("rcDetail");
+  const rcHint = document.getElementById("rcHint");
+  const rcRetryBtn = document.getElementById("rcRetryBtn");
+  const phaseItems = Array.from(document.querySelectorAll("#rcPhases [data-phase]"));
+
+  let pollTimer = null;
+  let clockTimer = null;
+  let lastSubmittedText = "";
+  let currentReceiptTaskId = null;
+  let liveState = { active: false, startedClientMs: 0, serverElapsed: 0, serverEta: 110, lastSyncMs: 0 };
+
+  if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("/sw.js").catch(() => {});
+  }
+
+  // ---- Theme Switcher (Light Archival Paper / Warm Charcoal Dark) ----
+  const SUN_SVG = '<svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="10" cy="10" r="3.4"/><path d="M10 3v1.6M10 15.4V17M3 10h1.6M15.4 10H17M5.1 5.1l1.1 1.1M13.8 13.8l1.1 1.1M14.9 5.1l-1.1 1.1M6.2 13.8l-1.1 1.1"/></svg>';
+  const MOON_SVG = '<svg width="13" height="13" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M15.4 12.6A5.9 5.9 0 0 1 7.4 4.6a6 6 0 1 0 8 8Z"/></svg>';
+  function applyTheme(mode) {
+    const dark = mode === "dark";
+    document.documentElement.setAttribute("data-theme", dark ? "dark" : "light");
+    themeBtn.innerHTML = dark ? (MOON_SVG + "<span>暖炭</span>") : (SUN_SVG + "<span>浅纸</span>");
+  }
+  const savedTheme = localStorage.getItem(THEME_KEY);
+  const initialTheme = savedTheme || (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+  applyTheme(initialTheme);
+  themeBtn.addEventListener("click", () => {
+    const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+    localStorage.setItem(THEME_KEY, next);
+    applyTheme(next);
+  });
+
+  // ---- Helpers ----
+  function fmtElapsed(sec) {
+    const s = Math.max(0, Math.floor(sec));
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return String(m).padStart(2, "0") + ":" + String(r).padStart(2, "0");
+  }
+  function fmtEta(sec) {
+    const s = Math.max(0, Math.round(sec));
+    if (s <= 5) return "即将完成";
+    if (s < 60) return "预计约 " + s + " 秒";
+    const m = Math.floor(s / 60);
+    const r = s % 60;
+    return r >= 10 ? `预计约 ${m} 分 ${r} 秒` : `预计约 ${m} 分钟`;
+  }
+  function showAlert(msg) {
+    if (!msg) {
+      inlineAlert.classList.add("hidden");
+      inlineAlert.textContent = "";
+      return;
+    }
+    inlineAlert.textContent = msg;
+    inlineAlert.classList.remove("hidden");
+  }
+
+  function updateInputDetection() {
+    const v = shareInput.value.trim();
+    clearBtn.classList.toggle("hidden", !v);
+    if (!submitBtn.disabled) {
+      shutterText.textContent = v ? "封缄投递" : "粘贴投递";
+    }
+    if (!v) {
+      detectPill.textContent = "等待粘贴";
+      detectPill.classList.remove("hit");
+      return;
+    }
+    const hasBili = /(bilibili\.com|b23\.tv|BV[0-9A-Za-z]{8,}|av\d{4,})/i.test(v);
+    detectPill.textContent = hasBili ? "✓ 已识别 B 站链接" : "支持 B 站链接";
+    detectPill.classList.toggle("hit", hasBili);
+  }
+  shareInput.addEventListener("input", updateInputDetection);
+  clearBtn.addEventListener("click", () => {
+    shareInput.value = "";
+    updateInputDetection();
+    shareInput.focus();
+  });
+
+  // Support one-click bind URL: /share#token=bd_xxx
+  if (location.hash && location.hash.includes("token=")) {
+    const hashParams = new URLSearchParams(location.hash.slice(1));
+    const t = (hashParams.get("token") || "").trim();
+    if (t) {
+      localStorage.setItem(TOKEN_KEY, t);
+      history.replaceState(null, "", location.pathname + location.search);
+    }
+  }
+
+  function getSharedTextFromQuery() {
+    const qs = new URLSearchParams(location.search);
+    return [qs.get("title"), qs.get("text"), qs.get("url")].filter((v) => v && v.trim()).join(" ").trim();
+  }
+
+  async function verifyToken(token) {
+    const res = await fetch("/api/v1/me", { headers: { Authorization: "Bearer " + token } });
+    if (!res.ok) return null;
+    return await res.json();
+  }
+
+  function stopTimers() {
+    if (pollTimer) { clearTimeout(pollTimer); pollTimer = null; }
+    if (clockTimer) { clearInterval(clockTimer); clockTimer = null; }
+    liveState.active = false;
+  }
+
+  function startLiveClock() {
+    if (clockTimer) clearInterval(clockTimer);
+    clockTimer = setInterval(() => {
+      if (!liveState.active) return;
+      const dt = (Date.now() - liveState.lastSyncMs) / 1000;
+      const elapsed = liveState.serverElapsed + dt;
+      const eta = Math.max(8, liveState.serverEta - dt);
+      rcClock.textContent = `已耗时 ${fmtElapsed(elapsed)} · ${fmtEta(eta)}`;
+    }, 1000);
+  }
+
+  function openReceiptOnce(taskId, initialTitle) {
+    const isNew = currentReceiptTaskId !== taskId;
+    currentReceiptTaskId = taskId;
+    receiptChute.classList.remove("hidden");
+    if (isNew) {
+      receiptCard.classList.remove("eject-once");
+      void receiptCard.offsetWidth;
+      receiptCard.classList.add("eject-once");
+      rcStamp.classList.add("hidden");
+      rcStamp.classList.remove("slam", "ok", "err");
+      rcPct.classList.remove("hidden");
+      rcRetryBtn.classList.add("hidden");
+      rcBar.className = "progress-fill alive";
+      rcBar.style.width = "6%";
+      rcPulse.className = "pulse-ring active";
+      rcDetail.className = "detail-note";
+    }
+    rcId.textContent = "RECEIPT #" + String(taskId || "").slice(0, 8).toUpperCase();
+    if (initialTitle) rcTitle.textContent = initialTitle;
+  }
+
+  function paintTaskInPlace(d) {
+    openReceiptOnce(d.task_id, d.title || "正在识别视频标题…");
+    if (d.title) rcTitle.textContent = d.title;
+
+    const pct = typeof d.progress_pct === "number" ? d.progress_pct : (d.status === "done" ? 100 : 12);
+    const phaseIdx = typeof d.phase_index === "number" ? d.phase_index : 0;
+
+    rcBar.style.width = Math.max(5, Math.min(100, pct)) + "%";
+    rcPct.textContent = pct + "%";
+    rcStage.textContent = d.stage_label || ("处理中（" + d.status + "）");
+    rcDetail.textContent = d.stage_detail || "后台流水线持续处理中…";
+
+    phaseItems.forEach((el) => {
+      const idx = Number(el.dataset.phase);
+      el.classList.remove("active", "reached");
+      if (d.status === "done") {
+        el.classList.add("reached");
+      } else if (d.status !== "failed") {
+        if (idx < phaseIdx) el.classList.add("reached");
+        else if (idx === phaseIdx) el.classList.add("active");
+      }
+    });
+
+    if (d.status === "done") {
+      stopTimers();
+      sessionStorage.removeItem(ACTIVE_TASK_KEY);
+      rcBar.className = "progress-fill done";
+      rcPulse.className = "pulse-ring ok";
+      rcPct.classList.add("hidden");
+      rcStamp.textContent = d.cache_hit ? "⚡ 缓存秒发" : "✓ 已寄出";
+      rcStamp.className = "postal-stamp ok slam";
+      rcClock.textContent = `总耗时 ${fmtElapsed(d.elapsed_seconds || 0)} · 已送达`;
+      rcHint.textContent = "请前往你的收件箱查收研报、Markdown 笔记与速览长图";
+      refreshMemberQuotaOnly();
+      return;
+    }
+
+    if (d.status === "failed") {
+      stopTimers();
+      sessionStorage.removeItem(ACTIVE_TASK_KEY);
+      rcBar.className = "progress-fill err";
+      rcPulse.className = "pulse-ring err";
+      rcPct.classList.add("hidden");
+      rcStamp.textContent = "✕ 未完成";
+      rcStamp.className = "postal-stamp err slam";
+      rcDetail.className = "detail-note err";
+      rcDetail.textContent = d.error_message || "任务未能完成，请检查链接或稍后重试";
+      rcClock.textContent = `耗时 ${fmtElapsed(d.elapsed_seconds || 0)}`;
+      rcHint.textContent = "未成功发出研报，你可以直接点击右侧重试";
+      if (lastSubmittedText) rcRetryBtn.classList.remove("hidden");
+      return;
+    }
+
+    // Active running task: sync server ETA & keep 1s live clock ticking smoothly
+    liveState.active = true;
+    liveState.serverElapsed = Number(d.elapsed_seconds || 0);
+    liveState.serverEta = Number(d.eta_seconds || 60);
+    liveState.lastSyncMs = Date.now();
+    rcClock.textContent = `已耗时 ${fmtElapsed(liveState.serverElapsed)} · ${fmtEta(liveState.serverEta)}`;
+    startLiveClock();
+  }
+
+  async function pollTask(taskId, token) {
+    if (pollTimer) clearTimeout(pollTimer);
+    try {
+      const res = await fetch("/api/v1/tasks/" + encodeURIComponent(taskId), {
+        headers: { Authorization: "Bearer " + token }
+      });
+      if (!res.ok) return;
+      const d = await res.json();
+      paintTaskInPlace(d);
+      if (d.status !== "done" && d.status !== "failed") {
+        pollTimer = setTimeout(() => pollTask(taskId, token), 2500);
+      }
+    } catch (_) {
+      pollTimer = setTimeout(() => pollTask(taskId, token), 3500);
+    }
+  }
+
+  async function submitText(text) {
+    const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+    if (!token) return;
+    const clean = (text || "").trim();
+    if (!clean) {
+      showAlert("请先粘贴 B 站视频链接或分享文案");
+      return;
+    }
+    showAlert("");
+    lastSubmittedText = clean;
+    submitBtn.disabled = true;
+    submitBtn.classList.add("busy");
+    shutterText.textContent = "投递中";
+
+    try {
+      const res = await fetch("/api/v1/submit", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ text: clean, force_refresh: !!forceRefresh.checked }),
+      });
+      const data = await res.json();
+      if (!res.ok) {
+        showAlert(data.detail || "提交失败，请检查链接");
+        return;
+      }
+      sessionStorage.setItem(ACTIVE_TASK_KEY, data.task_id);
+      shareInput.value = "";
+      forceRefresh.checked = false;
+      updateInputDetection();
+
+      paintTaskInPlace({
+        task_id: data.task_id,
+        status: "queued",
+        title: "已收到投递 · 正在启动研报引擎…",
+        progress_pct: 6,
+        phase_index: 0,
+        stage_label: "已入队 · 即将开始",
+        stage_detail: data.message,
+        elapsed_seconds: 0,
+        eta_seconds: 105,
+      });
+      pollTask(data.task_id, token);
+    } catch (e) {
+      showAlert("网络连接失败：" + (e.message || e));
+    } finally {
+      submitBtn.disabled = false;
+      submitBtn.classList.remove("busy");
+      updateInputDetection();
+    }
+  }
+
+  function renderMemberQuota(me) {
+    if (!me) return;
+    const isAdminLike = !!me.allow_force_refresh;
+    forceRefreshRow.classList.toggle("hidden", !isAdminLike);
+    topAdminLink.classList.toggle("hidden", !isAdminLike);
+    footAdminWrap.classList.toggle("hidden", !isAdminLike);
+    upgradeDrawer.classList.remove("hidden");
+    if (me.ios_shortcut_url) {
+      iosUpgradeLink.href = me.ios_shortcut_url;
+      iosUpgradeRow.classList.remove("hidden");
+    } else {
+      iosUpgradeRow.classList.add("hidden");
+    }
+    if (me.android_apk_url) {
+      apkUpgradeLink.href = me.android_apk_url;
+    }
+    const parts = [];
+    if (me.is_unlimited || Number(me.credits_remaining) < 0) {
+      parts.push("点数：无限次");
+    } else {
+      parts.push(`剩余点数：${Number(me.credits_remaining)} 次`);
+    }
+    if (Number(me.daily_limit) > 0) {
+      parts.push(`今日 ${Number(me.daily_used || 0)}/${Number(me.daily_limit)}`);
+    }
+    quotaLine.textContent = parts.join(" · ");
+    if (me.maintenance && me.maintenance.enabled) {
+      showAlert(me.maintenance.message || "系统维护中，请稍后再试");
+    }
+  }
+
+  async function refreshMemberQuotaOnly() {
+    const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+    if (!token) return;
+    const me = await verifyToken(token);
+    if (me) renderMemberQuota(me);
+  }
+
+  async function handleShutterClick() {
+    const cur = shareInput.value.trim();
+    if (cur) {
+      // L0 Pure Web: user pasted manually -> zero clipboard permission prompt!
+      await submitText(cur);
+      return;
+    }
+    // L1 One-Tap Bookmark: textbox is empty -> read clipboard & submit in 1 tap
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      try {
+        const clip = (await navigator.clipboard.readText() || "").trim();
+        if (clip) {
+          shareInput.value = clip;
+          updateInputDetection();
+          await submitText(clip);
+          return;
+        }
+      } catch (_) {
+        // User denied or HTTP context: fall back cleanly to manual paste
+      }
+    }
+    shareInput.focus();
+    showAlert("请长按输入框粘贴 B 站视频链接后再点投递");
+  }
+
+  async function init() {
+    const token = (localStorage.getItem(TOKEN_KEY) || "").trim();
+    if (!token) {
+      bindBox.classList.remove("hidden");
+      submitBox.classList.add("hidden");
+      memberPill.classList.add("hidden");
+      upgradeDrawer.classList.add("hidden");
+      return;
+    }
+    const me = await verifyToken(token);
+    if (!me) {
+      localStorage.removeItem(TOKEN_KEY);
+      bindBox.classList.remove("hidden");
+      submitBox.classList.add("hidden");
+      memberPill.classList.add("hidden");
+      upgradeDrawer.classList.add("hidden");
+      showAlert("原专属 Token 已失效，请重新粘贴管理员提供的 Token");
+      return;
+    }
+    showAlert("");
+    bindBox.classList.add("hidden");
+    submitBox.classList.remove("hidden");
+    memberPill.classList.remove("hidden");
+    memberLabel.textContent = me.name;
+    destEmail.textContent = me.email;
+    renderMemberQuota(me);
+    updateInputDetection();
+
+    const shared = getSharedTextFromQuery();
+    if (shared) {
+      shareInput.value = shared;
+      updateInputDetection();
+      history.replaceState(null, "", "/share");
+      submitText(shared);
+      return;
+    }
+
+    // Resume tracking active task across background app switches
+    const activeTid = sessionStorage.getItem(ACTIVE_TASK_KEY);
+    if (activeTid) {
+      pollTask(activeTid, token);
+    }
+  }
+
+  saveTokenBtn.addEventListener("click", async () => {
+    const t = tokenInput.value.trim();
+    if (!t) { showAlert("请先粘贴专属 Token"); return; }
+    showAlert("");
+    saveTokenBtn.disabled = true;
+    saveTokenBtn.textContent = "验证中…";
+    const me = await verifyToken(t);
+    saveTokenBtn.disabled = false;
+    saveTokenBtn.textContent = "封缄绑定并验证邮箱";
+    if (!me) {
+      showAlert("Token 验证失败，请确认是否完整复制");
+      return;
+    }
+    localStorage.setItem(TOKEN_KEY, t);
+    tokenInput.value = "";
+    init();
+  });
+  tokenInput.addEventListener("keydown", (e) => { if (e.key === "Enter") saveTokenBtn.click(); });
+
+  unbindBtn.addEventListener("click", () => {
+    stopTimers();
+    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(ACTIVE_TASK_KEY);
+    receiptChute.classList.add("hidden");
+    currentReceiptTaskId = null;
+    init();
+  });
+
+  submitBtn.addEventListener("click", handleShutterClick);
+  rcRetryBtn.addEventListener("click", () => { if (lastSubmittedText) submitText(lastSubmittedText); });
+
+  init();
+})();
+</script>
+</body>
+</html>

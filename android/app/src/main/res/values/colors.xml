@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Archival Cotton Paper Light Palette (Zero Green Clash) -->
+    <color name="bg">#F4EFE6</color>
+    <color name="machine_top">#FDFBF7</color>
+    <color name="machine_bottom">#EFE8DC</color>
+    <color name="slot_bg">#26221F</color>
+    <color name="surface">#FCFBF8</color>
+    <color name="surface_2">#F1EBE0</color>
+    <color name="surface_3">#E5DDD0</color>
+    <color name="border">#E6DED1</color>
+    <color name="border_strong">#D3C8B6</color>
+    <color name="ink">#1F1C18</color>
+    <color name="ink_2">#4A443D</color>
+    <color name="muted">#867D72</color>
+
+    <color name="accent">#CE566C</color>
+    <color name="accent_deep">#A83E52</color>
+    <color name="accent_soft">#1ACE566C</color>
+    <color name="accent_bd">#4DCE566C</color>
+
+    <color name="done_ink">#4A443D</color>
+    <color name="done_soft">#EDE7DD</color>
+    <color name="done_bd">#D7CEBE</color>
+
+    <color name="gold">#9A6C30</color>
+    <color name="gold_soft">#1C9A6C30</color>
+    <color name="gold_bd">#4D9A6C30</color>
+
+    <color name="warn">#B5542E</color>
+    <color name="warn_bg">#FBF1EA</color>
+    <color name="warn_bd">#E5B7A1</color>
+
+    <color name="err">#A63446</color>
+    <color name="err_soft">#1AA63446</color>
+    <color name="err_bd">#47A63446</color>
+
+    <color name="scrim">#7A0E0C0A</color>
+    <color name="white">#FFFFFF</color>
+</resources>

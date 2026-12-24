@@ -1,0 +1,102 @@
+name: CI, GHCR Docker & Android Release
+
+on:
+  push:
+    branches: ["main"]
+    tags: ["v*"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  packages: write
+
+jobs:
+  test:
+    name: Python Tests (pytest)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install dependencies
+        run: uv sync --extra dev
+      - name: Run unit tests
+        run: uv run pytest -v
+
+  docker:
+    name: Build & Push GHCR Image (linux/amd64)
+    needs: test
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Extract Docker metadata
+        id: meta
+        uses: docker/metadata-action@v5
+        with:
+          images: ghcr.io/sh1rod/bilidrop
+          tags: |
+            type=raw,value=latest,enable={{is_default_branch}}
+            type=semver,pattern={{version}}
+            type=semver,pattern={{major}}.{{minor}}
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v3
+      - name: Build and push image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          platforms: linux/amd64
+          push: true
+          tags: ${{ steps.meta.outputs.tags }}
+          labels: ${{ steps.meta.outputs.labels }}
+          build-args: |
+            BASE_IMAGE=python:3.12-slim
+            PIP_INDEX_URL=https://pypi.org/simple
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  release-apk:
+    name: Build Open-Source Android APK & Publish Release
+    needs: [test, docker]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: "temurin"
+          java-version: "17"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
+      - name: Build Open-Source Release APK (zero hardcoded server URL)
+        working-directory: android
+        run: gradle --no-daemon assembleRelease
+      - name: Stage APK artifact
+        run: |
+          TAG="${GITHUB_REF_NAME}"
+          cp android/app/build/outputs/apk/release/app-release.apk "BiliDrop-OpenSource-${TAG}.apk"
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: BiliDrop-OpenSource-*.apk
+          generate_release_notes: true
+          body: |
+            ## BiliDrop ${{ github.ref_name }}
+
+            ### Docker 预构建镜像（30 秒极速启动）
+            ```bash
+            docker pull ghcr.io/sh1rod/bilidrop:latest
+            ```
+
+            ### Android 开源轻应用（约 660 KB）
+            下方附件 `BiliDrop-OpenSource-${{ github.ref_name }}.apk` 由 GitHub Actions 直接从本仓库公开源码编译，无硬编码服务端地址，安装后粘贴你的自托管 `/share#token=...` 绑定链接即可使用。

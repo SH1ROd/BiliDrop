@@ -1,0 +1,122 @@
+# BiliDrop（哔哩投递箱）
+
+> **把刷手机时遇到的 B 站长视频，1 秒装进你的私人深度研报库。**
+> 零打断随手投递 · 五维深度精读（字幕 / 画面 / 评论区反转 / 弹幕高能 / 联网核查）· 高清矢量导图 · 精装连续 PDF + 一图速览卡 + Markdown + 原始归档四件套直达邮箱。
+
+[![License: AGPL v3](https://img.shields.io/badge/License-AGPL%20v3-c94a6a.svg)](LICENSE)
+[![CI & Release](https://github.com/SH1ROd/BiliDrop/actions/workflows/ci-and-release.yml/badge.svg)](https://github.com/SH1ROd/BiliDrop/actions/workflows/ci-and-release.yml)
+[![Python 3.11+](https://img.shields.io/badge/Python-3.11+-3b5570.svg)](pyproject.toml)
+[![Docker GHCR](https://img.shields.io/badge/GHCR-ghcr.io%2Fsh1rod%2Fbilidrop-1b3b5a.svg)](https://github.com/SH1ROd/BiliDrop/pkgs/container/bilidrop)
+
+---
+
+## 为什么做 BiliDrop？
+
+刷 B 站时最常见的痛点是：收藏夹里躺了几百个“下次一定”的 40 分钟硬核长视频；而现有的总结工具普遍有两个遗憾：
+1. **大多绑死在电脑端**：需要坐在书桌前开 Chrome 插件或粘贴到重型桌面软件里，**躺床上或通勤刷手机时完全用不了**；
+2. **只读字幕，错过了 B 站一半的灵魂**：看 B 站视频不看评论区往往会吃亏——辟谣、勘误、课代表省流和隐藏避坑全在评论区楼中楼与高能弹幕里。
+
+**BiliDrop 的定位非常聚焦**：一台可以跑在旧 NAS 或轻量服务器上的 **「异步私人研报投递箱」**——刷视频时不打断心流，把消化交给后台，2 分钟后把一份像印刷品一样清晰的精装研报送进你的邮箱。
+
+---
+
+## 核心特性
+
+### 1. 五维融合精读（不止读字幕）
+- **多源口播文稿**：优先直取 B 站官方 CC / AI 字幕；无字幕视频自动通过静音分段 + 云端 ASR 语音转写兜底。
+- **关键画面看图**：融合视频章节与弹幕密度波峰智能抽帧（感知哈希去重），把 PPT、跑分图表与代码板书交给多模态模型一起看。
+- **评论区真相与弹幕高能**：深度抓取置顶、高赞评论、楼中楼勘误反转及全量 XML 弹幕密度波峰，避免只听 UP 主一面之词。
+- **多步 AI 自主查证**：内置 6 轮自主思考与限次联网核查引擎（默认基于高性价比 DeepSeek 模型，单篇深度研报 API 成本约 ¥0.1），告别一次性 Prompt 的流水账。
+
+### 2. 四件套精装交付（读得爽、存得住、发得出）
+- **先简后深的移动端 HTML 邮件**：开头是零阅读压力的「一图看懂 + 3 分钟速览」，正文是带可点击 B 站空降时间戳与服务端零成本渲染的**高清矢量导图**深度笔记。
+- **连续无分页精装 PDF（`{bvid}_report.pdf`）**：单页自适应长度排版，彻底告别 A4 跨页截断与微信压糊；保留矢量清晰度、可复制文字与可点击 B 站时间戳，微信 / iPad / 电脑原生直开。
+- **一图速览精华卡（`{bvid}_share_card.png`）**：带核心脉络分支图的高清手机竖版长图，长按即可转发微信群、朋友圈或小红书。
+- **独立纯净 Markdown 附件（`{bvid}_report.md`）**：自带标准 YAML Frontmatter，直接拖进 **Obsidian / Notion / NotebookLM / 飞书** 成为个人知识库。
+- **全量原始归档（`{bvid}_raw_archive.zip`）**：完整逐字稿、全量评论与楼中楼、全量弹幕、原始元数据独立打包，绝不污染正文阅读体验。
+
+### 3. 四级零门槛入口（按信任度自由选择）
+- **L0 纯网页直用（0 安装）**：浏览器打开专属链接，粘贴 B 站视频链接点发送，手机 / 电脑 / iPad 通用。
+- **L1 桌面书签（免装 App）**：网页「添加到主屏幕」，点桌面图标一键读取剪贴板直接投递。
+- **L2 iPhone 快捷指令**：苹果官方自带快捷指令，B 站内点分享 1 秒无跳转直达。
+- **L3 Android 开源轻应用（约 660 KB）**：位于 [`android/`](android/) 目录，原生 Kotlin 编写，可在 [GitHub Releases](https://github.com/SH1ROd/BiliDrop/releases) 直接下载由 GitHub Actions 自动构建的开源 APK。B 站点分享底部滑出拍立得纸条回执、停留原视频不跳屏，支持可选通知栏进度条。
+
+### 4. 轻量自托管 & 运营级管理后台（`/admin`）
+- **极低资源占用**：单容器 FastAPI + SQLite（WAL），1GB 内存的老旧 NAS 或最低配云主机即可稳定运行。
+- **免构建管理控制台**：内置 B 站扫码登录与 Cookie 自动续期、多成员独立 Token 与计次/日上限/并发护栏、7 天跨成员共享缓存、DeepSeek 官方余额监控与消费趋势图表、AI 执行轨迹审计抽屉、磁盘缓存一键清理与全局维护模式开关。
+
+---
+
+## 快速开始（30 秒 Docker 一键自托管）
+
+### 方式一：直接拉取预构建镜像（推荐，免本地构建）
+
+```bash
+# 1. 克隆仓库并准备配置文件（严禁将 .env 提交至 Git）
+git clone https://github.com/SH1ROd/BiliDrop.git
+cd BiliDrop
+cp .env.example .env
+```
+
+编辑 `.env`，至少填入以下 4 项核心配置：
+- `PUBLIC_BASE_URL`：你的公网 HTTPS 域名或局域网访问地址（如 `https://bilidrop.example.com` 或 `http://192.168.1.100:8780`）
+- `ADMIN_PASSWORD`：管理后台 `/admin` 登录密码
+- `DEEPSEEK_API_KEY`：DeepSeek API Key（同一把 Key 同时支持多模态研报与无字幕语音转写）
+- `SMTP_USER` / `SMTP_PASSWORD`：发件邮箱与 SMTP 授权码（个人自用推荐 QQ 邮箱小号）
+
+```bash
+# 2. 拉取 GHCR 预构建镜像并启动（约 327 MB，1GB 内存旧 NAS 也能稳跑）
+docker compose up -d
+
+# 如需自行修改源码并本地构建：
+# docker compose up -d --build
+
+# 3. 验证服务健康
+curl http://localhost:8780/health
+```
+
+启动后打开 `http://<你的主机IP>:8780/admin`：
+1. 在「通行证与系统维护」中扫码登录 B 站（解锁官方 AI 字幕与完整评论分页，后台每日自动续期）；
+2. 在「成员与专属 Token」中添加你的收件邮箱，点击「配置指引」即可复制网页直链 / iOS / Android 配置开始使用。
+
+### 方式二：本地 Python 开发与单视频 CLI 体验
+
+```bash
+# 安装依赖（Python 3.11+ & uv）
+uv sync --extra dev
+
+# 运行离线全量单元测试
+uv run pytest -v
+
+# 启动本地 Web 服务（/share 投递页，/admin 管理后台）
+uv run bili-drop serve
+
+# 或直接通过命令行对单个视频产出本地研报预览与归档
+uv run bili-drop run-once "https://www.bilibili.com/video/BV1xxxxxxxxxx" --out ./output/demo
+```
+
+> 也提供给 AI 编码助手（Claude Code / Codex 等）直接调用的 Skill 说明，详见 [`SKILL.md`](SKILL.md)。
+
+---
+
+## 文档导航
+
+- [系统架构与详细设计](docs/design.md)：单容器架构、多平台 `readers/` 扩展接口、SQLite 表结构、全套时序与状态图。
+- [微观流水线拆解](docs/pipeline-deep-dive.md)：从原始视频数据到成品三件套邮件的完整加工链路。
+- [部署与多端配置指南](docs/deployment-and-mobile.md)：环境变量、SMTP 发件、反向代理（Caddy）与移动端配置详解。
+- [需求规格说明书](docs/requirements.md)：产品场景、邮件三层信息架构与验收标准。
+- [安全与隐私政策](SECURITY.md)：本地密钥加密存储、防 SSRF 边界与漏洞反馈说明。
+
+---
+
+## 路线图
+
+- **Phase 1（当前）**：把 B 站单平台的深度研报质量、矢量排版审美、多端无感投递与轻量自托管体验打磨到极致。
+- **Phase 2（规划中）**：基于已预留的 `readers/` 插件架构，逐步扩展至公开网页 / PDF、播客 RSS、手机长截图（图片直出研报）与 YouTube。
+
+---
+
+## 开源协议与免责声明
+
+- **开源协议**：本项目采用 [**GNU AGPL-3.0**](LICENSE) 协议开源。个人学习、研究与私有 NAS / 服务器自托管完全免费；若需闭源商业集成或解除 AGPL-3.0 开源传染义务，请联系作者获取商业授权。
+- **免责声明**：本项目仅作为个人学习、信息整理与开源技术研究工具提供，所有内容解析均在用户自托管环境中基于其自有权限运行。请严格遵守目标平台服务条款及相关法律法规，严禁将本项目用于大规模商业爬取、绕过付费墙或侵权内容公开分发。

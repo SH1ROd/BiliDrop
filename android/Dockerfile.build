@@ -1,0 +1,30 @@
+# Clean local-PC Docker builder for BiliDrop Android APK (zero host SDK pollution!)
+FROM docker.m.daocloud.io/library/gradle:8.9-jdk17 AS builder
+
+USER root
+ENV ANDROID_HOME=/opt/android-sdk
+ENV ANDROID_SDK_ROOT=/opt/android-sdk
+ENV PATH="${ANDROID_HOME}/cmdline-tools/latest/bin:${ANDROID_HOME}/platform-tools:${PATH}"
+
+RUN sed -i 's|archive.ubuntu.com|mirrors.tuna.tsinghua.edu.cn|g; s|security.ubuntu.com|mirrors.tuna.tsinghua.edu.cn|g' /etc/apt/sources.list /etc/apt/sources.list.d/*.sources 2>/dev/null || true \
+    && apt-get update && apt-get install -y --no-install-recommends curl unzip ca-certificates \
+    && mkdir -p ${ANDROID_HOME}/cmdline-tools \
+    && curl -fsSL https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip -o /tmp/cmdline-tools.zip \
+    && unzip -q /tmp/cmdline-tools.zip -d ${ANDROID_HOME}/cmdline-tools \
+    && mv ${ANDROID_HOME}/cmdline-tools/cmdline-tools ${ANDROID_HOME}/cmdline-tools/latest \
+    && rm -f /tmp/cmdline-tools.zip \
+    && yes | sdkmanager --licenses >/dev/null 2>&1 \
+    && sdkmanager "platform-tools" "platforms;android-34" "build-tools;34.0.0" \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /project
+COPY settings.gradle.kts build.gradle.kts gradle.properties ./
+COPY app/build.gradle.kts app/proguard-rules.pro ./app/
+COPY app/src ./app/src
+
+ARG BILIDROP_DEFAULT_SERVER=""
+RUN if [ -n "$BILIDROP_DEFAULT_SERVER" ]; then \
+      gradle --no-daemon assembleRelease "-PBILIDROP_DEFAULT_SERVER=${BILIDROP_DEFAULT_SERVER}"; \
+    else \
+      gradle --no-daemon assembleRelease; \
+    fi

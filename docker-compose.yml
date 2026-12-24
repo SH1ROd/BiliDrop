@@ -1,0 +1,24 @@
+version: "2.4"
+
+services:
+  bili-drop:
+    # build: .  # Uncomment to build locally from source (docker compose up -d --build)
+    image: ghcr.io/sh1rod/bilidrop:latest
+    container_name: bili-drop
+    restart: unless-stopped
+    ports:
+      # 绑定宿主机 8780 端口，供反向代理（Caddy / Nginx）转发，或局域网 http://<YOUR_HOST_IP>:8780/admin 访问
+      - "8780:8000"
+    env_file:
+      - .env
+    volumes:
+      - ./data:/app/data
+    environment:
+      - TZ=Asia/Shanghai
+      - DATA_DIR=/app/data
+    mem_limit: 1g
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"

@@ -1,0 +1,35 @@
+# Secrets & local config
+.env
+.env.*
+!.env.example
+cookies.txt
+*.cookie
+secrets/
+
+# Runtime data & archives
+archive/
+data/
+output/
+*.db
+*.sqlite
+*.sqlite3
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+.pytest_cache/
+
+# OS & Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Android APK build outputs
+dist/
+android/.gradle/
+android/app/build/
+android/local.properties

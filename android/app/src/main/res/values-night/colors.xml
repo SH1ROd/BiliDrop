@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warm Studio Charcoal Dark Palette (Zero Green Clash) -->
+    <color name="bg">#141210</color>
+    <color name="machine_top">#25211D</color>
+    <color name="machine_bottom">#191613</color>
+    <color name="slot_bg">#080706</color>
+    <color name="surface">#1E1B18</color>
+    <color name="surface_2">#27231E</color>
+    <color name="surface_3">#342E28</color>
+    <color name="border">#2F2A25</color>
+    <color name="border_strong">#443C34</color>
+    <color name="ink">#F2EDE4</color>
+    <color name="ink_2">#CFC7BC</color>
+    <color name="muted">#91877B</color>
+
+    <color name="accent">#E87A8F</color>
+    <color name="accent_deep">#C4576C</color>
+    <color name="accent_soft">#24E87A8F</color>
+    <color name="accent_bd">#5CE87A8F</color>
+
+    <color name="done_ink">#CBC3B8</color>
+    <color name="done_soft">#2A2520</color>
+    <color name="done_bd">#3E3730</color>
+
+    <color name="gold">#D5A86C</color>
+    <color name="gold_soft">#24D5A86C</color>
+    <color name="gold_bd">#57D5A86C</color>
+
+    <color name="warn">#E2895E</color>
+    <color name="warn_bg">#1FE2895E</color>
+    <color name="warn_bd">#70E2895E</color>
+
+    <color name="err">#E06C7D</color>
+    <color name="err_soft">#24E06C7D</color>
+    <color name="err_bd">#57E06C7D</color>
+
+    <color name="scrim">#990A0908</color>
+    <color name="white">#FFFFFF</color>
+</resources>
