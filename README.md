@@ -10,6 +10,27 @@
 
 ---
 
+## 成品一眼看懂（真实 B 站视频零手工直出）
+
+### 一图速览精华卡（自带核心脉络分支图与评论区避坑提示）
+
+![BiliDrop 一图速览精华卡真实成品](docs/assets/preview_share_cards.png)
+
+> 上图依次来自真实 B 站视频一键直出：43 分钟《Git+GitHub 全攻略》、20 分钟无官方字幕硬核科普《芯片流片也能“拼车”》（自动云端 ASR 转写）、10 分钟《笔吧 2026 笔记本避坑评选》。
+
+### 精装深度研报与连续无分页 PDF（矢量导图 + 关键帧看图 + 联网核查 + 可点击空降时间戳）
+
+![BiliDrop 深度研报与连续 PDF 排版预览](docs/assets/preview_report_spread.png)
+
+> 完整 **5 篇真实成品样片**（包含可直接打开的连续 PDF、速览图卡与 Obsidian Markdown 原稿）见 [**`examples/` 真实成品库**](examples/README.md)：
+> - **数码避坑**：笔吧评测室《2026 年表现欠佳笔记本电脑评选》（`10:13` → `7,058` 字） — [速览卡](examples/01-laptop-review/BV126UDzZETX_share_card.png) · [连续 PDF](examples/01-laptop-review/BV126UDzZETX_report.pdf) · [Markdown](examples/01-laptop-review/BV126UDzZETX_report.md)
+> - **商业框架**：柏拉图学徒《行业分析的底层逻辑》（`07:08` → `9,264` 字） — [速览卡](examples/02-industry-logic/BV1xeWW66Esc_share_card.png) · [连续 PDF](examples/02-industry-logic/BV1xeWW66Esc_report.pdf) · [Markdown](examples/02-industry-logic/BV1xeWW66Esc_report.md)
+> - **AI 工作流**：code秘密花园《AI 做动画视频完全指南》（`15:42` → `9,619` 字） — [速览卡](examples/03-ai-animation/BV1f94c6uEr3_share_card.png) · [连续 PDF](examples/03-ai-animation/BV1f94c6uEr3_report.pdf) · [Markdown](examples/03-ai-animation/BV1f94c6uEr3_report.md)
+> - **无字幕 ASR 兜底**：辞月赴尘《芯片流片也能“拼车”【多项目晶圆】》（`20:34` → `11,397` 字） — [速览卡](examples/04-chip-mpw-asr/BV148UczHESz_share_card.png) · [连续 PDF](examples/04-chip-mpw-asr/BV148UczHESz_report.pdf) · [Markdown](examples/04-chip-mpw-asr/BV148UczHESz_report.md)
+> - **超长硬核教程**：技术爬爬虾《Git+GitHub 核心概念大串讲》（`42:50` → `13,750` 字） — [速览卡](examples/05-git-complete/BV1ySLc6QEcB_share_card.png) · [连续 PDF](examples/05-git-complete/BV1ySLc6QEcB_report.pdf) · [Markdown](examples/05-git-complete/BV1ySLc6QEcB_report.md)
+
+---
+
 ## 为什么做 BiliDrop？
 
 刷 B 站时最常见的痛点是：收藏夹里躺了几百个“下次一定”的 40 分钟硬核长视频；而现有的总结工具普遍有两个遗憾：
@@ -17,6 +38,20 @@
 2. **只读字幕，错过了 B 站一半的灵魂**：看 B 站视频不看评论区往往会吃亏——辟谣、勘误、课代表省流和隐藏避坑全在评论区楼中楼与高能弹幕里。
 
 **BiliDrop 的定位非常聚焦**：一台可以跑在旧 NAS 或轻量服务器上的 **「异步私人研报投递箱」**——刷视频时不打断心流，把消化交给后台，2 分钟后把一份像印刷品一样清晰的精装研报送进你的邮箱。
+
+---
+
+## 界面预览（移动端投递箱 & 运营级管理后台）
+
+### 双主题移动投递页（`/share`：棉纸浅色 / 暖炭深色）
+
+![BiliDrop 双主题移动投递页](docs/assets/preview_share_ui.png)
+
+### 自托管运营控制台（`/admin`：Agent 执行轨迹 & DeepSeek 账单与用量分析）
+
+![BiliDrop 管理后台任务与轨迹](docs/assets/preview_admin_tasks.png)
+
+![BiliDrop 管理后台用量与账单分析](docs/assets/preview_admin_usage.png)
 
 ---
 
@@ -101,8 +136,9 @@ uv run bili-drop run-once "https://www.bilibili.com/video/BV1xxxxxxxxxx" --out .
 
 ## 文档导航
 
+- [真实成品样例库](examples/README.md)：5 篇完整 B 站视频一键直出的速览卡、连续 PDF 与 Obsidian Markdown 原稿。
 - [系统架构与详细设计](docs/design.md)：单容器架构、多平台 `readers/` 扩展接口、SQLite 表结构、全套时序与状态图。
-- [微观流水线拆解](docs/pipeline-deep-dive.md)：从原始视频数据到成品三件套邮件的完整加工链路。
+- [微观流水线拆解](docs/pipeline-deep-dive.md)：从原始视频数据到成品四件套邮件的完整加工链路。
 - [部署与多端配置指南](docs/deployment-and-mobile.md)：环境变量、SMTP 发件、反向代理（Caddy）与移动端配置详解。
 - [需求规格说明书](docs/requirements.md)：产品场景、邮件三层信息架构与验收标准。
 - [安全与隐私政策](SECURITY.md)：本地密钥加密存储、防 SSRF 边界与漏洞反馈说明。
