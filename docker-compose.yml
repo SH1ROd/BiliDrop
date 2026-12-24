@@ -6,8 +6,13 @@ services:
     image: ghcr.io/sh1rod/bilidrop:latest
     container_name: bili-drop
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
     ports:
-      # 绑定宿主机 8780 端口，供反向代理（Caddy / Nginx）转发，或局域网 http://<YOUR_HOST_IP>:8780/admin 访问
+      # 默认映射 8780 供 NAS 局域网直接访问 http://<NAS_IP>:8780/admin
+      # 若部署在公网 VPS 且前面有同机反向代理（Caddy / Nginx），请改用：
+      #   docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d
+      # （仅绑定 127.0.0.1:8780:8000，不向公网网卡暴露容器端口）
       - "8780:8000"
     env_file:
       - .env

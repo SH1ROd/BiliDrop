@@ -1,16 +1,23 @@
-# Secrets & local config
+# Secrets, keys & local config
 .env
 .env.*
 !.env.example
 cookies.txt
 *.cookie
 secrets/
+*.pem
+*.key
+*.jks
+*.keystore
 
 # Runtime data & archives
 archive/
 data/
 output/
 *.db
+*.db-wal
+*.db-shm
+*.db-journal
 *.sqlite
 *.sqlite3
 

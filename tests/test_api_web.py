@@ -46,15 +46,15 @@ def test_admin_auth_members_and_member_submission_flow(tmp_path: Path):
     assert login.status_code == 200
     assert client.get("/api/admin/me").json()["authenticated"] is True
 
-    # Create two family members
-    r1 = client.post("/api/admin/members", json={"name": "爸爸", "email": "dad@qq.com"})
+    # Create two members
+    r1 = client.post("/api/admin/members", json={"name": "Alice", "email": "alice@example.com"})
     assert r1.status_code == 201
     dad_token = r1.json()["setup"]["token"]
     dad_id = r1.json()["member"]["id"]
     assert "drop.example.com:18443/share#token=" in r1.json()["setup"]["pwa_bind_url"]
     assert r1.json()["setup"]["http_shortcuts_json"]["categories"][0]["name"] == "BiliDrop"
 
-    r2 = client.post("/api/admin/members", json={"name": "妹妹", "email": "sis@gmail.com"})
+    r2 = client.post("/api/admin/members", json={"name": "Bob", "email": "bob@example.com"})
     sis_token = r2.json()["setup"]["token"]
 
     # Retrieve setup again (verifies Fernet encrypt/decrypt roundtrip + dual-platform guide texts)
@@ -105,7 +105,7 @@ def test_admin_auth_members_and_member_submission_flow(tmp_path: Path):
     )
     assert ok_sub.status_code == 202
     task_id = ok_sub.json()["task_id"]
-    assert "dad@qq.com" in ok_sub.json()["message"]
+    assert "alice@example.com" in ok_sub.json()["message"]
 
     # Submitting member can query own task; other member cannot
     t_own = client.get(f"/api/v1/tasks/{task_id}", headers={"Authorization": f"Bearer {dad_token}"})
@@ -243,8 +243,8 @@ def test_admin_analytics_csv_trace_and_cache_clean(tmp_path: Path):
     assert client.post("/api/admin/login", json={"password": "super-secret-admin-pass"}).status_code == 200
 
     # Create two members and tasks
-    m1 = client.post("/api/admin/members", json={"name": "lqw", "email": "lqw@qq.com"}).json()["member"]
-    m2 = client.post("/api/admin/members", json={"name": "妈妈", "email": "mama@qq.com"}).json()["member"]
+    m1 = client.post("/api/admin/members", json={"name": "UserA", "email": "usera@example.com"}).json()["member"]
+    m2 = client.post("/api/admin/members", json={"name": "UserB", "email": "userb@example.com"}).json()["member"]
     db = client.app.state.db
     settings = client.app.state.settings
 
@@ -361,7 +361,7 @@ def test_member_credits_guardrails_maintenance_and_web_guide(tmp_path):
         "/api/admin/members",
         json={
             "name": "体验用户",
-            "email": "trial@qq.com",
+            "email": "trial@example.com",
             "credits_remaining": 2,
             "daily_limit": 2,
             "allow_force_refresh": False,

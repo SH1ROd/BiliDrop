@@ -1,8 +1,8 @@
 # BiliDrop（哔哩投递箱）系统架构与详细设计
 
-> 版本：v3.0（与当前 DS718+ 线上部署实现 100% 同步）  
+> 版本：v1.0.3  
 > 关联文档：[需求规格与关键使用场景](requirements.md) · [部署与手机端分享配置指南](deployment-and-mobile.md)  
-> 运行环境：Synology DS718+（Intel Celeron J3455 / 10GB RAM / DSM 7.1.1 / Docker Compose 1.28.5 + Caddy v2）
+> 典型硬件参考：单容器常驻内存约 200~350 MB，已在入门级 4 核无独显低功耗 NAS（如 Intel Celeron J3455 + 1GB 容器内存限制）上长期稳定验证
 
 ---
 
@@ -10,10 +10,10 @@
 
 | 刚性约束 | 客观事实 | 推导出的核心架构决策 |
 | --- | --- | --- |
-| **约束 1：低功耗 NAS 硬件** | 群晖 DS718+（J3455 4 核无独显 / 10GB RAM）且同机运行大量其他服务 | **单容器单体架构**（FastAPI + SQLite WAL + 单并发 Worker），不引入 Redis/MQ/PostgreSQL；常驻内存 ~200MB；**重推理与 ASR 全走云端**（`deepseek-flash` + `deepseek/asr`），本地仅做轻量 IO、`ffmpeg` 切片与 Pillow 2x 绘图（零 Chromium）；配置 `mem_limit: 1g`。 |
-| **约束 2：邮件客户端安全限制** | QQ 邮箱 / Gmail / Apple Mail 严格**禁 JS**、剥离外链 CSS、拦截内联 `<svg>`；Gmail 单封上限 25MB | 使用 **Table 布局 + 100% Inline CSS**；所有视觉图表（顶部「一图看懂」、文中 Mermaid 流程图、章节封面提纲卡、数据柱状图）均在**服务端离线渲染为 2x Retina PNG** 并通过 MIME **CID 内联**；全量原始数据单独打包为 `raw_archive.zip` 附件，既零污染正文又控制体积。 |
-| **约束 3：家庭多用户低摩擦** | 5~6 名家人混用 iOS / Android，非技术成员零维护意愿，要求点击分享秒级确认 | 采用**系统原生分享菜单**（iOS 快捷指令 / Android PWA `share_target` / HTTP Shortcuts）→ **异步任务队列解耦**（提交口 `<500ms` 返回 `202`）→ 共享一份 B 站登录态并**每日自动续期** → 按 `platform:id:part` 做 **7 天跨成员缓存秒发**。 |
-| **约束 4：公网隔离与防注入** | 公网暴露手机投递口但管理后台不可外泄；短链、视频简介、字幕、评论、弹幕均属不可信数据 | **网络层**：反向代理公网仅放行 `/share` 与 `/api/v1/*`，`/admin*` 建议限制为内网段（如 `192.168.0.0/16`）。<br>**采集层**：重定向与资源下载逐跳校验公网 IP（防 SSRF）；Cookie 严格仅发往 `*.bilibili.com`。<br>**AI 层**：`<untrusted_video_data>` 数据边界隔离 + `【内容不符】` 熔断校验。 |
+| **约束 1：低功耗主机资源约束** | 自托管用户常见设备为低功耗 NAS 或入门云主机（无独显、内存紧张） | **单容器单体架构**（FastAPI + SQLite WAL + 单并发 Worker），不引入 Redis/MQ/PostgreSQL；**重推理与 ASR 全走云端**，本地仅做轻量 IO、`ffmpeg` 切片与服务端矢量排版（零 Chromium）；支持 `mem_limit: 1g`。 |
+| **约束 2：邮件客户端安全限制** | QQ 邮箱 / Gmail / Apple Mail 严格**禁 JS**、剥离外链 CSS、拦截内联 `<svg>`；常见邮箱附件有体积上限 | 使用 **Table 布局 + 100% Inline CSS**；所有视觉图表均在**服务端离线渲染为高清 PNG** 并通过 MIME **CID 内联**；精装连续 PDF、一图速览卡、纯净 Markdown 与原始归档压缩包按四件套附件投递。 |
+| **约束 3：多终端低摩擦投递** | 成员混用 iOS / Android / 电脑浏览器，希望点击分享秒级确认、零维护成本 | 提供 **L0 网页直用 → L1 桌面书签 → L2 iOS 快捷指令 → L3 Android 轻应用** 四级入口 → **异步任务队列解耦**（提交口即时返回 `202`）→ 共享一份 B 站登录态并**每日自动续期** → 按 `platform:id:part` 做 **7 天跨成员缓存秒发**。 |
+| **约束 4：公网隔离与防注入** | 公网暴露手机投递口但管理后台不可外泄；短链、视频简介、字幕、评论、弹幕均属不可信数据 | **网络层**：反向代理公网仅放行 `/share` 与 `/api/v1/*`，`/admin*` 限制为内网段或 VPN。<br>**采集层**：重定向与资源下载逐跳校验公网 IP（防 SSRF）；Cookie 严格仅发往 `*.bilibili.com`。<br>**AI 层**：`<untrusted_video_data>` 数据边界隔离 + `【内容不符】` 熔断校验。 |
 
 ---
 
@@ -21,16 +21,16 @@
 
 ```mermaid
 flowchart TD
-    subgraph Clients["终端入口 (5~6 名家庭成员)"]
-        IOS["iOS 快捷指令 (系统分享表单)"]
-        AND["Android PWA share_target / HTTP Shortcuts"]
-        PC["PC 浏览器 (/share 提交页)"]
-        ADMIN["管理员浏览器 (家庭局域网 /admin)"]
+    subgraph Clients["终端入口（个人 / 小型可信团队）"]
+        IOS["iOS 快捷指令（系统分享表单）"]
+        AND["Android 开源轻应用 / 网页书签"]
+        PC["PC 浏览器（/share 投递页）"]
+        ADMIN["管理员浏览器（内网 /admin）"]
     end
 
-    subgraph Edge["NAS / 自托管网络边界 (192.168.x.x)"]
-        DDNS["DDNS-Go (动态公网域名解析)"]
-        CADDY["Caddy v2 (自动 TLS 反向代理)"]
+    subgraph Edge["自托管网络边界"]
+        DDNS["DDNS / 域名解析"]
+        CADDY["Caddy v2 / Nginx（自动 TLS 反向代理）"]
     end
 
     subgraph App["bili-drop 单容器 (0.0.0.0:8780 -> 8000, mem_limit 1g)"]
@@ -386,10 +386,10 @@ stateDiagram-v2
 ## 7. 关键技术细节与未来扩展
 
 1. **自适应长音频静音切分**：`ffmpeg silencedetect` 在 `[0.65*cap, cap]` 区间选取最靠近 90% 且停顿最长的切点，适配 DeepSeek ASR `120s / 8MiB` 上限（单段 ≤105s ≈ 3.36MB），3 并发转写并写盘缓存 7 天。
-2. **0 成本 2x Retina PNG 图表引擎**：`overview_map`（顶部总览）、`mermaid`（带 `%% title:` 标题与防标签重叠 DAG 分层）、`sectionmap`（每大节封面提纲卡，含 `ensure_section_visuals()` 确定性兜底）、`chart`（数据柱状图），Linux 容器内使用 `fonts-wqy-zenhei` 中文字体，零浏览器依赖。
+2. **零浏览器矢量图表与连续 PDF 引擎**：`overview_map`（顶部总览）、`mermaid`（带 `%% title:` 标题与防标签重叠 DAG 分层）、`sectionmap`（每大节封面提纲卡）、`chart`（数据柱状图）均通过服务端离线渲染，`report.pdf` 使用 WeasyPrint + `fonts-noto-cjk` 输出自适应高度单页连续 PDF，零 Chromium 依赖。
 3. **关键帧融合与去重**：场景突变 + 章节节点 + 弹幕高能峰值三路融合，64-bit dHash 去重，宽 `720px` / JPEG `q=75` 压缩，正文精选 ≤4 张。
-4. **多平台扩展（V2 小红书）**：在 `src/bili_drop/readers/xiaohongshu/` 实现 `BaseReader` 并注册进 `ReaderRegistry`，下游两段式研报、2x 图表引擎、HTML 邮件、附件归档、任务队列和手机分享入口全部零改动复用。
-5. **当前 DS718+ 线上部署配置**：
-   - 容器目录：`/volume1/docker/bili-drop`（`bili-drop:latest`，端口 `8780 -> 8000`，`mem_limit: 1g`）
-   - Caddy 反代：推荐为 `bilidrop.example.com` 配置自动 Let's Encrypt 证书，并将 `/admin*` 限制在内网段访问
-   - DDNS 解析：家庭宽带可搭配 `ddns-go` 自动同步公网 IP 至自定义域名
+4. **多平台扩展插槽**：在 `src/bili_drop/readers/` 实现 `BaseReader` 并注册进 `ReaderRegistry`，下游研报、矢量图表、连续 PDF、HTML 邮件、附件归档与任务队列均可复用。
+5. **低功耗 NAS 部署参考案例**：
+   - 资源实测：4 核低功耗 x86 NAS（如 Celeron J3455）下配置 `mem_limit: 1g`，常驻约 200~350 MB，推荐直接拉取 GHCR 预构建镜像免本地编译；
+   - 反向代理：推荐使用 Caddy v2 / Nginx 配置自动 HTTPS，并将 `/admin*` 与 `/api/admin*` 限制在内网段或 VPN 访问；
+   - 公网云主机部署：建议使用 `docker-compose.vps.yml` 将容器端口仅绑定至 `127.0.0.1:8780`。

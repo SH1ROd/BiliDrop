@@ -4,7 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bili-drop"
-version = "0.1.0"
+version = "1.0.3"
+license = "AGPL-3.0-only"
 description = "BiliDrop (哔哩投递箱) — 开源 B 站视频五维深度研报与邮件投递服务"
 readme = "README.md"
 requires-python = ">=3.11"

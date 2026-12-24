@@ -9,7 +9,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PIP_INDEX_URL=${PIP_INDEX_URL} \
     TZ=Asia/Shanghai
 
-# Configure Tsinghua Debian mirror once
+# Configure Tsinghua Debian mirror once (fallback safely if debian.sources absent)
 RUN sed -i 's|deb.debian.org|mirrors.tuna.tsinghua.edu.cn|g' /etc/apt/sources.list.d/debian.sources 2>/dev/null || true
 
 # Layer 1: ffmpeg & core system utilities (rarely changes)
@@ -37,12 +37,16 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
 
 WORKDIR /app
 
-# Layer 3: Install third-party Python dependencies + build backend from pyproject.toml
+# Layer 3: Install locked production dependencies strictly from uv.lock
 # Cached completely whenever only src/ application code changes!
-COPY pyproject.toml README.md ./
-RUN python -c "import tomllib, subprocess, sys; deps = tomllib.load(open('pyproject.toml', 'rb'))['project']['dependencies']; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--no-cache-dir', 'hatchling>=1.25', *deps])"
+COPY pyproject.toml uv.lock README.md ./
+RUN pip install --no-cache-dir "uv>=0.6,<0.10" \
+    && uv export --frozen --no-dev --no-hashes --no-emit-project -o /tmp/requirements.txt \
+    && pip install --no-cache-dir "hatchling>=1.25" -r /tmp/requirements.txt \
+    && rm -f /tmp/requirements.txt \
+    && pip uninstall -y uv
 
-# Layer 4: Copy application code & install offline without touching third-party deps (~1s!)
+# Layer 4: Copy application code & install offline without touching third-party deps
 COPY src ./src
 RUN pip install --no-cache-dir --no-deps --no-build-isolation .
 

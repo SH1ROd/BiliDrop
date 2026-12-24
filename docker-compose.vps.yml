@@ -1,0 +1,11 @@
+# Public VPS hardening override:
+# Binds BiliDrop exclusively to loopback (127.0.0.1:8780) so only a local reverse proxy
+# (Caddy / Nginx) can reach it, never exposing port 8780 directly to the public internet.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.vps.yml up -d
+
+services:
+  bili-drop:
+    ports: !override
+      - "127.0.0.1:8780:8000"

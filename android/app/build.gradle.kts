@@ -3,6 +3,25 @@ plugins {
     id("org.jetbrains.kotlin.android")
 }
 
+val keystorePath = System.getenv("BILIDROP_KEYSTORE_PATH")?.trim().orEmpty()
+    .ifEmpty { (project.findProperty("BILIDROP_KEYSTORE_PATH") as String?)?.trim().orEmpty() }
+val keystorePassword = System.getenv("BILIDROP_KEYSTORE_PASSWORD")?.trim().orEmpty()
+    .ifEmpty { (project.findProperty("BILIDROP_KEYSTORE_PASSWORD") as String?)?.trim().orEmpty() }
+val keyAliasValue = System.getenv("BILIDROP_KEY_ALIAS")?.trim().orEmpty()
+    .ifEmpty { (project.findProperty("BILIDROP_KEY_ALIAS") as String?)?.trim().orEmpty() }
+val keyPasswordValue = System.getenv("BILIDROP_KEY_PASSWORD")?.trim().orEmpty()
+    .ifEmpty { (project.findProperty("BILIDROP_KEY_PASSWORD") as String?)?.trim().orEmpty() }
+val requireReleaseSigning = System.getenv("BILIDROP_REQUIRE_RELEASE_SIGNING")
+    ?.equals("true", ignoreCase = true) == true
+val hasReleaseSigning = keystorePath.isNotEmpty() &&
+    keystorePassword.isNotEmpty() &&
+    keyAliasValue.isNotEmpty() &&
+    keyPasswordValue.isNotEmpty()
+
+if (requireReleaseSigning && !hasReleaseSigning) {
+    throw GradleException("BILIDROP_REQUIRE_RELEASE_SIGNING=true but release keystore credentials are incomplete.")
+}
+
 android {
     namespace = "org.bilidrop.companion"
     compileSdk = 34
@@ -11,14 +30,28 @@ android {
         applicationId = "org.bilidrop.companion"
         minSdk = 26
         targetSdk = 34
-        versionCode = 3
-        versionName = "1.0.2"
+        versionCode = 4
+        versionName = "1.0.3"
         val defaultServer = (project.findProperty("BILIDROP_DEFAULT_SERVER") as String?)?.trim().orEmpty()
         buildConfigField("String", "DEFAULT_SERVER_URL", "\"$defaultServer\"")
     }
 
     buildFeatures {
         buildConfig = true
+    }
+
+    signingConfigs {
+        if (hasReleaseSigning) {
+            create("release") {
+                storeFile = file(keystorePath)
+                storePassword = keystorePassword
+                keyAlias = keyAliasValue
+                keyPassword = keyPasswordValue
+                enableV1Signing = true
+                enableV2Signing = true
+                enableV3Signing = true
+            }
+        }
     }
 
     buildTypes {
@@ -29,9 +62,12 @@ android {
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
             )
-            // Sign with debug key by default for easy self-hosted sideloading;
-            // override via signingConfig if publishing to an app store.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = if (hasReleaseSigning) {
+                signingConfigs.getByName("release")
+            } else {
+                // Local dev fallback only; official CI release builds enforce BILIDROP_REQUIRE_RELEASE_SIGNING=true.
+                signingConfigs.getByName("debug")
+            }
         }
         debug {
             isMinifyEnabled = false

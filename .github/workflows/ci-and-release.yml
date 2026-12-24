@@ -9,20 +9,21 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: write
-  packages: write
+  contents: read
 
 jobs:
   test:
     name: Python Tests (pytest)
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
         with:
           python-version: "3.12"
-      - name: Install dependencies
-        run: uv sync --extra dev
+      - name: Install locked dependencies
+        run: uv sync --locked --extra dev
       - name: Run unit tests
         run: uv run pytest -v
 
@@ -31,6 +32,9 @@ jobs:
     needs: test
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
       - name: Log in to GitHub Container Registry
@@ -65,10 +69,12 @@ jobs:
           cache-to: type=gha,mode=max
 
   release-apk:
-    name: Build Open-Source Android APK & Publish Release
+    name: Build Signed Open-Source Android APK & Publish Release
     needs: [test, docker]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -78,25 +84,67 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build Open-Source Release APK (zero hardcoded server URL)
+      - name: Prepare protected Release Keystore
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+        run: |
+          if [ -z "${ANDROID_KEYSTORE_BASE64}" ]; then
+            echo "ERROR: Missing ANDROID_KEYSTORE_BASE64 secret for release signing." >&2
+            exit 1
+          fi
+          printf '%s' "${ANDROID_KEYSTORE_BASE64}" | base64 -d > "${RUNNER_TEMP}/release.jks"
+          chmod 600 "${RUNNER_TEMP}/release.jks"
+      - name: Build signed Open-Source Release APK (zero hardcoded server URL)
         working-directory: android
+        env:
+          BILIDROP_REQUIRE_RELEASE_SIGNING: "true"
+          BILIDROP_KEYSTORE_PATH: ${{ runner.temp }}/release.jks
+          BILIDROP_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          BILIDROP_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          BILIDROP_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: gradle --no-daemon assembleRelease
-      - name: Stage APK artifact
+      - name: Verify APK signature & compute checksums
+        id: verify
         run: |
           TAG="${GITHUB_REF_NAME}"
-          cp android/app/build/outputs/apk/release/app-release.apk "BiliDrop-OpenSource-${TAG}.apk"
+          APK="BiliDrop-OpenSource-${TAG}.apk"
+          cp android/app/build/outputs/apk/release/app-release.apk "${APK}"
+          rm -f "${RUNNER_TEMP}/release.jks"
+
+          APKSIGNER="$(find "${ANDROID_HOME}/build-tools" -name apksigner | sort -V | tail -n 1)"
+          "${APKSIGNER}" verify --print-certs "${APK}" | tee apksigner_out.txt
+          CERT_SHA256="$(grep -i 'certificate SHA-256 digest:' apksigner_out.txt | head -n 1 | awk -F': ' '{print $2}' | tr '[:lower:]' '[:upper:]')"
+          APK_SHA256="$(sha256sum "${APK}" | awk '{print $1}')"
+          sha256sum "${APK}" > "${APK}.sha256"
+
+          echo "apk_file=${APK}" >> "${GITHUB_OUTPUT}"
+          echo "apk_sha256=${APK_SHA256}" >> "${GITHUB_OUTPUT}"
+          echo "cert_sha256=${CERT_SHA256}" >> "${GITHUB_OUTPUT}"
+          echo "docker_tag=${TAG#v}" >> "${GITHUB_OUTPUT}"
+      - name: Cleanup keystore on failure
+        if: failure()
+        run: rm -f "${RUNNER_TEMP}/release.jks"
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          files: BiliDrop-OpenSource-*.apk
+          files: |
+            BiliDrop-OpenSource-*.apk
+            BiliDrop-OpenSource-*.apk.sha256
           generate_release_notes: true
           body: |
             ## BiliDrop ${{ github.ref_name }}
 
-            ### Docker 预构建镜像（30 秒极速启动）
+            > **Android 老版本（`v1.0.0` Debug 签名）首次迁移提示**：自 `v1.0.3` 起，官方开源 APK 正式启用长期固定的 Release 发布证书。如果你此前安装了 `v1.0.0` 版本，请提前保留你的绑定链接，**卸载旧版后重新安装本版本并重新绑定一次**；此后的所有版本都将支持直接平滑覆盖升级。
+
+            ### Docker 预构建镜像
             ```bash
+            docker pull ghcr.io/sh1rod/bilidrop:${{ steps.verify.outputs.docker_tag }}
             docker pull ghcr.io/sh1rod/bilidrop:latest
             ```
 
-            ### Android 开源轻应用（约 660 KB）
-            下方附件 `BiliDrop-OpenSource-${{ github.ref_name }}.apk` 由 GitHub Actions 直接从本仓库公开源码编译，无硬编码服务端地址，安装后粘贴你的自托管 `/share#token=...` 绑定链接即可使用。
+            ### Android 开源轻应用校验信息
+            - **APK 文件**：`${{ steps.verify.outputs.apk_file }}`
+            - **APK SHA-256**：`${{ steps.verify.outputs.apk_sha256 }}`
+            - **发布证书 SHA-256 指纹**：`${{ steps.verify.outputs.cert_sha256 }}`
+
+            安装包由 GitHub Actions 直接从本仓库公开源码编译并签名，无硬编码服务端地址；安装后粘贴你的自托管 `/share#token=...` 绑定链接即可使用。

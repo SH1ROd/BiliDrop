@@ -1,0 +1,10 @@
+# Local source build override:
+# Use this when you have modified source code and want to build locally instead of pulling GHCR.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+
+services:
+  bili-drop:
+    build: .
+    image: bili-drop:local

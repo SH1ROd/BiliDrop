@@ -43,10 +43,60 @@ data class TaskProgressState(
 
 class ApiException(val statusCode: Int, message: String) : Exception(message)
 
+enum class TransportPolicy {
+    HTTPS,
+    PRIVATE_LAN_HTTP,
+    REJECTED_PUBLIC_HTTP,
+    INVALID,
+}
+
 object ApiClient {
 
     val DEFAULT_SERVER_URL: String
         get() = BuildConfig.DEFAULT_SERVER_URL.trim()
+
+    /**
+     * Classifies a target server URL according to BiliDrop's transport security policy:
+     *   - https://...                       -> HTTPS (allowed)
+     *   - http:// + private LAN / loopback  -> PRIVATE_LAN_HTTP (requires explicit user confirmation)
+     *   - http:// + public host             -> REJECTED_PUBLIC_HTTP (blocked by default)
+     */
+    fun classifyServerUrl(rawUrl: String): TransportPolicy {
+        val uri = try {
+            Uri.parse(rawUrl.trim())
+        } catch (_: Exception) {
+            return TransportPolicy.INVALID
+        }
+        val scheme = uri.scheme?.lowercase().orEmpty()
+        val host = uri.host?.lowercase()?.trimEnd('.').orEmpty()
+        if (host.isEmpty()) return TransportPolicy.INVALID
+        return when (scheme) {
+            "https" -> TransportPolicy.HTTPS
+            "http" -> if (isPrivateLanHost(host)) TransportPolicy.PRIVATE_LAN_HTTP else TransportPolicy.REJECTED_PUBLIC_HTTP
+            else -> TransportPolicy.INVALID
+        }
+    }
+
+    private fun isPrivateLanHost(host: String): Boolean {
+        if (host == "localhost" || host == "::1" || host == "[::1]") return true
+        if (host.endsWith(".local") || host.endsWith(".lan") || host.endsWith(".home.arpa")) return true
+        // IPv4 literal check (RFC1918, loopback 127/8, link-local 169.254/16, Tailscale/CGNAT 100.64/10)
+        val ipv4 = Regex("^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$").matchEntire(host)
+        if (ipv4 != null) {
+            val a = ipv4.groupValues[1].toIntOrNull() ?: return false
+            val b = ipv4.groupValues[2].toIntOrNull() ?: return false
+            val c = ipv4.groupValues[3].toIntOrNull() ?: return false
+            val d = ipv4.groupValues[4].toIntOrNull() ?: return false
+            if (a !in 0..255 || b !in 0..255 || c !in 0..255 || d !in 0..255) return false
+            return a == 10 ||
+                a == 127 ||
+                (a == 192 && b == 168) ||
+                (a == 172 && b in 16..31) ||
+                (a == 169 && b == 254) ||
+                (a == 100 && b in 64..127)
+        }
+        return false
+    }
 
     /**
      * Parses either:
@@ -176,6 +226,13 @@ object ApiClient {
         body: String?,
         timeoutMs: Int,
     ): JSONObject {
+        when (classifyServerUrl(urlStr)) {
+            TransportPolicy.REJECTED_PUBLIC_HTTP ->
+                throw ApiException(0, "安全限制：公网服务必须使用 https://，请更换 HTTPS 地址后重试")
+            TransportPolicy.INVALID ->
+                throw ApiException(0, "服务端地址格式无效，请检查配置链接")
+            else -> Unit
+        }
         val conn = (URL(urlStr).openConnection() as HttpURLConnection).apply {
             requestMethod = method
             connectTimeout = timeoutMs

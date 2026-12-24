@@ -22,6 +22,7 @@ import android.widget.ImageButton
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.widget.SwitchCompat
@@ -268,10 +269,35 @@ class MainActivity : AppCompatActivity() {
         val raw = etConfigLink.text.toString().trim()
         val parsed = ApiClient.parseConfigLink(raw)
         if (parsed == null) {
-            tvBindErr.text = "请粘贴管理员提供的 bd_ 开头专属 Token"
+            tvBindErr.text = "请粘贴管理员提供的完整绑定链接（/share#token=...）"
             tvBindErr.visibility = View.VISIBLE
             return
         }
+        when (ApiClient.classifyServerUrl(parsed.serverUrl)) {
+            TransportPolicy.HTTPS -> executeBind(parsed)
+            TransportPolicy.PRIVATE_LAN_HTTP -> {
+                AlertDialog.Builder(this)
+                    .setTitle("确认使用局域网 HTTP 连接")
+                    .setMessage(
+                        "目标地址为局域网明文 HTTP（${parsed.serverUrl}），传输凭据未经过 TLS 加密。\n\n" +
+                            "仅建议在可信的家庭局域网内使用；如通过公网访问，请务必配置 HTTPS。是否确认继续绑定？",
+                    )
+                    .setNegativeButton("取消", null)
+                    .setPositiveButton("确认继续") { _, _ -> executeBind(parsed) }
+                    .show()
+            }
+            TransportPolicy.REJECTED_PUBLIC_HTTP -> {
+                tvBindErr.text = "安全限制：公网地址仅支持 https://，请改用 HTTPS 地址后重新绑定"
+                tvBindErr.visibility = View.VISIBLE
+            }
+            TransportPolicy.INVALID -> {
+                tvBindErr.text = "服务端地址格式无效，请检查绑定链接"
+                tvBindErr.visibility = View.VISIBLE
+            }
+        }
+    }
+
+    private fun executeBind(parsed: ParsedConfigLink) {
         tvBindErr.visibility = View.GONE
         btnBind.isEnabled = false
         btnBind.text = "正在校验…"
